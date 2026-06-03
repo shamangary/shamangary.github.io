@@ -210,6 +210,29 @@
       margin-bottom: 7px;
     }
 
+    .highlight {
+      margin-bottom: 0;
+    }
+
+    .highlight h3 {
+      font-size: 18px;
+      line-height: normal;
+      margin: 0 0 8px;
+      font-weight: 700;
+    }
+
+    .highlight p {
+      margin: 0 0 12px;
+    }
+
+    .highlight-video {
+      width: 100%;
+      border: 1px solid var(--line);
+      display: block;
+      background: #000;
+      margin-top: 4px;
+    }
+
     footer {
       color: var(--muted);
       font-size: 15px;
@@ -272,6 +295,20 @@
     </header>
 
     <main>
+      <section aria-labelledby="highlights">
+        <h2 id="highlights">Highlights</h2>
+        <div class="section-body">
+          <article class="highlight">
+            <h3>VibePhysics: Realistic Walkthrough with Blender Animation</h3>
+            <p>A demo of turning real-world capture into a navigable 3D scene — sparse reconstruction, Blender scene export, and physics-ready simulation in a CPU-friendly workflow. [<a href="https://github.com/mimiaigen/vibephysics" rel="noopener">code</a>]</p>
+            <video class="highlight-video" controls playsinline preload="metadata" poster="assets/thumbs/demo_JL_poster.jpg" aria-label="VibePhysics realistic walkthrough with Blender animation">
+              <source src="assets/video/demo_JL_h264.mp4" type="video/mp4">
+              <source src="assets/video/demo_JL.mp4" type="video/mp4">
+            </video>
+          </article>
+        </div>
+      </section>
+
       <section aria-labelledby="publications">
         <h2 id="publications">Publications</h2>
         <div class="section-body">
