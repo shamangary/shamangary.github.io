@@ -4,6 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SSRQ: Structured Stochastic Rounding for Quantization Aware Post Training on FP3</title>
+  <meta name="author" content="Tsun-Yi Yang">
+  <meta name="description" content="SSRQ: structured stochastic rounding for quantization-aware post-training on packed FP3 weights.">
+  <link rel="canonical" href="https://shamangary.github.io/post/ssrq-fp3/">
+  <meta name="citation_title" content="SSRQ: Structured Stochastic Rounding for Quantization Aware Post Training on FP3">
+  <meta name="citation_author" content="Yang, Tsun-Yi">
+  <meta name="citation_publication_date" content="2026/07/17">
+  <meta name="citation_online_date" content="2026/07/17">
+  <meta name="citation_fulltext_html_url" content="https://shamangary.github.io/post/ssrq-fp3/">
+  <meta name="citation_language" content="en">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
@@ -208,6 +217,32 @@
       border-top: 1px solid var(--border);
       font-size: 0.92em;
     }
+    .cite-box {
+      margin: 1em 0 0;
+      padding: 1em 1.15em;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .cite-box p { margin: 0 0 0.85em; }
+    .cite-box p:last-child { margin-bottom: 0; }
+    .cite-label {
+      display: block;
+      margin: 0 0 0.35em;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .cite-box pre {
+      margin: 0;
+      white-space: pre-wrap;
+    }
+    .cite-actions {
+      margin-top: 0.65em;
+      font-size: 0.95rem;
+    }
     @media (max-width: 640px) {
       .main { padding: 36px 16px 72px; }
       table { font-size: 0.86em; }
@@ -247,6 +282,7 @@
     <a href="#results-tf4">tf4</a>
     <a href="#w3a8">W3A8</a>
     <a href="#conclusion">Conclusion</a>
+    <a href="#cite">Cite</a>
   </nav>
 
 <div class="figure chart" id="teaser-chart">
@@ -961,6 +997,33 @@
     ultra-narrow formats — including hardware paths that cast inplace.
   </p>
 
+  <h2 id="cite">Cite</h2>
+  <p>
+    If you use this writeup, please cite it as a blog post.
+    Also listed on
+    <a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=WhISCE4AAAAJ&amp;citation_for_view=WhISCE4AAAAJ:hqOjcs7Dif8C" rel="noopener">Google Scholar</a>.
+  </p>
+  <div class="cite-box">
+    <span class="cite-label">Text</span>
+    <p>
+      Tsun-Yi Yang. SSRQ: Structured Stochastic Rounding for Quantization Aware
+      Post Training on FP3. Blog post, 17 Jul 2026.
+      <a href="https://shamangary.github.io/post/ssrq-fp3/">https://shamangary.github.io/post/ssrq-fp3/</a>
+    </p>
+    <span class="cite-label">BibTeX</span>
+    <pre id="bibtex"><code>@misc{yang2026ssrq,
+  title        = {SSRQ: Structured Stochastic Rounding for Quantization Aware Post Training on FP3},
+  author       = {Yang, Tsun-Yi},
+  year         = {2026},
+  month        = {7},
+  howpublished = {Blog post},
+  url          = {https://shamangary.github.io/post/ssrq-fp3/}
+}</code></pre>
+    <p class="cite-actions">
+      <a href="#" id="copy-bibtex">Copy BibTeX</a>
+    </p>
+  </div>
+
 </div>
 <script>
   document.querySelectorAll("details.fold").forEach((el) => {
@@ -969,6 +1032,20 @@
       MathJax.typesetPromise([el]).catch(() => {});
     });
   });
+  const copyLink = document.getElementById("copy-bibtex");
+  if (copyLink) {
+    copyLink.addEventListener("click", async (e) => {
+      e.preventDefault();
+      const text = document.getElementById("bibtex")?.innerText || "";
+      try {
+        await navigator.clipboard.writeText(text);
+        copyLink.textContent = "Copied";
+        setTimeout(() => { copyLink.textContent = "Copy BibTeX"; }, 1500);
+      } catch (_) {
+        copyLink.textContent = "Select & copy manually";
+      }
+    });
+  }
 </script>
 </body>
 </html>
