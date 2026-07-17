@@ -53,6 +53,18 @@
     }
     article {
       margin: 0 0 22px;
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .thumb {
+      width: 180px;
+      height: 110px;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      background: #f2f2f2;
     }
     article h2 {
       font-size: 19px;
@@ -75,6 +87,16 @@
       color: var(--muted);
       font-size: 0.95rem;
     }
+    @media (max-width: 640px) {
+      article {
+        grid-template-columns: 1fr;
+      }
+      .thumb {
+        width: 100%;
+        height: auto;
+        max-height: 170px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -85,13 +107,16 @@
 
     <section aria-label="Post list">
       <article>
-        <h2><a href="/post/ssrq-fp3/">SSRQ: Structured Stochastic Rounding for Quantization Aware Post Training on FP3</a></h2>
-        <p class="date">17 Jul 2026</p>
-        <p class="summary">
-          Packed FP3 cuts weight storage by ~81% vs FP16, but one-shot PTQ collapses.
-          SSRQ recovers almost all of that loss with a short post-FP16 QAT onto FP3 —
-          reaching 94.2% on mlp9 vs 71.3% PTQ — with a plain RTNE FP3 deploy checkpoint.
-        </p>
+        <img class="thumb" src="/assets/thumbs/ssrq_fp3_teaser.png" alt="SSRQ weight matrix and structured σ(a+b) field over training">
+        <div>
+          <h2><a href="/post/ssrq-fp3/">SSRQ: Structured Stochastic Rounding for Quantization Aware Post Training on FP3</a></h2>
+          <p class="date">17 Jul 2026</p>
+          <p class="summary">
+            Packed FP3 cuts weight storage by ~81% vs FP16, but one-shot PTQ collapses.
+            SSRQ recovers almost all of that loss with a short post-FP16 QAT onto FP3 —
+            reaching 94.2% on mlp9 vs 71.3% PTQ — with a plain RTNE FP3 deploy checkpoint.
+          </p>
+        </div>
       </article>
     </section>
 
