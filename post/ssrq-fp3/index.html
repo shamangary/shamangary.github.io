@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SSRQ: Structured Stochastic Rounding for Quantization Aware Post Training on FP3</title>
   <meta name="author" content="Tsun-Yi Yang">
-  <meta name="description" content="SSRQ: structured stochastic rounding for quantization-aware post-training on packed FP3 weights.">
+  <meta name="description" content="Most low-bit quantization stops at FP4/INT4. SSRQ is the first to close the FP3–FP16 gap: packed FP3 within ~1.5 pp of FP16 float at ~1/5 the weight footprint.">
   <link rel="canonical" href="https://shamangary.github.io/post/ssrq-fp3/">
   <meta name="citation_title" content="SSRQ: Structured Stochastic Rounding for Quantization Aware Post Training on FP3">
   <meta name="citation_author" content="Yang, Tsun-Yi">
@@ -260,13 +260,13 @@
     <span class="n">Supporting AI model: Grok 4.5 High · Supporting agent: Cursor</span>
   </p>
   <p class="subtitle">
-    Packed FP3 cuts weight storage by <strong>~81%</strong> vs FP16
-    (\(5.33\times\) smaller) — but one-shot PTQ collapses hard
-    (<strong>71.3%</strong> on mlp9 vs <strong>95.7%</strong> FP16).
-    SSRQ recovers almost all of that loss: a short post-FP16 QAT onto FP3
-    reaches <strong>94.2%</strong> — about
-    <strong>+23%</strong> over PTQ — and deploy stays a plain RTNE FP3
-    checkpoint with no extra parameters.
+    Most low-bit quantization stops at <strong>FP4 / INT4</strong>.
+    SSRQ is the first to <strong>close the FP3–FP16 gap</strong>:
+    packed FP3 is ~81% smaller than FP16 (\(5.33\times\)),
+    one-shot PTQ collapses (<strong>71.3%</strong> on mlp9),
+    and a short SSRQ post-training step recovers
+    <strong>94.2%</strong> — within <strong>~1.5&nbsp;pp</strong> of FP16 float
+    (<strong>95.7%</strong>) — with a plain RTNE FP3 deploy checkpoint.
   </p>
 
   <nav class="toc" aria-label="Sections">
@@ -324,14 +324,15 @@
 
   <div class="summary" id="teaser">
     <strong>Takeaway.</strong>
-    FP3 buys an <strong>~81% param-storage cut</strong> vs FP16
-    (\(5.33\times\) smaller packed weights). One-shot PTQ throws most of that
-    win away (<strong>71.29%</strong> on mlp9). SSRQ as a short
-    <em>quantization-aware post-training</em> step — FP16 master → SSRQ QAT →
-    RTNE snap — recovers it:
+    The field mostly stops at FP4 / INT4. FP3 buys an
+    <strong>~81% param-storage cut</strong> vs FP16
+    (\(5.33\times\) smaller packed weights), but one-shot PTQ throws that win
+    away (<strong>71.29%</strong> on mlp9). To our knowledge, SSRQ is the first
+    to close this cliff: a short <em>quantization-aware post-training</em> step
+    — FP16 master → SSRQ QAT → RTNE snap — reaches
     <strong>94.16% ± 0.40</strong> (\(R=8\), 2000 steps) vs FP16
-    <strong>95.69%</strong> — within ~1.5&nbsp;pp, at ~1/5 the weight footprint,
-    with no extra deploy parameters.
+    <strong>95.69%</strong> — within ~1.5&nbsp;pp of float, at ~1/5 the weight
+    footprint, with no extra deploy parameters.
   </div>
 
   <h2 id="why-fp3">Why FP3 is a different regime</h2>

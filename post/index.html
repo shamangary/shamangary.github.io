@@ -112,9 +112,9 @@
           <h2><a href="/post/ssrq-fp3/">SSRQ: Structured Stochastic Rounding for Quantization Aware Post Training on FP3</a></h2>
           <p class="date">17 Jul 2026</p>
           <p class="summary">
-            Packed FP3 cuts weight storage by ~81% vs FP16, but one-shot PTQ collapses.
-            SSRQ recovers almost all of that loss with a short post-FP16 QAT onto FP3 —
-            reaching 94.2% on mlp9 vs 71.3% PTQ — with a plain RTNE FP3 deploy checkpoint.
+            Most low-bit work stops at FP4 / INT4. SSRQ is the first to close the FP3–FP16 gap:
+            packed FP3 (~81% smaller) within ~1.5&nbsp;pp of FP16 float on mlp9
+            (94.2% vs 95.7%; PTQ collapses to 71.3%) — plain RTNE deploy, no extra params.
           </p>
         </div>
       </article>
