@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SSRQ: Structured Stochastic Rounding for Quantization Aware Post Training on FP3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [["\\(", "\\)"]],
+        displayMath: [["\\[", "\\]"]]
+      },
+      svg: { fontCache: "global" }
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg0: #e8eef2;
+      --bg1: #f4f7f9;
+      --background: #f4f7f9;
+      --surface: #e2e9ee;
+      --text: #152028;
+      --muted: #4a5c6a;
+      --border: #b8c5d0;
+      --accent: #0d6e6e;
+      --accent-hot: #b42318;
+      --code: #dce5ec;
+      --ink: #0a1f2e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--text);
+      font: 17px/1.65 "IBM Plex Sans", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(1100px 520px at 12% -8%, rgba(13, 110, 110, 0.14), transparent 55%),
+        radial-gradient(900px 480px at 92% 4%, rgba(20, 60, 90, 0.10), transparent 50%),
+        linear-gradient(180deg, var(--bg0), var(--bg1) 28%, var(--background));
+      min-height: 100vh;
+    }
+    .main { max-width: 980px; margin: 0 auto; padding: 52px 24px 96px; }
+    h1, h2, h3 {
+      font-family: Newsreader, "Iowan Old Style", Georgia, serif;
+      line-height: 1.18;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+    h1 {
+      font-size: clamp(1.7rem, 3.2vw, 2.35rem);
+      font-weight: 700;
+      margin: 0 0 0.45em;
+      max-width: 22em;
+    }
+    h2 {
+      margin-top: 2.35em;
+      margin-bottom: 0.55em;
+      font-size: 1.55rem;
+      padding-bottom: 0.35em;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 {
+      margin-top: 1.55em;
+      margin-bottom: 0.4em;
+      font-size: 1.18rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    a { color: var(--accent); }
+    a:hover { text-decoration-thickness: 2px; }
+    .byline, .subtitle, .note, .figcaption { color: var(--muted); }
+    .site-nav {
+      margin: 0 0 1.4em;
+      font-size: 0.95rem;
+    }
+    .site-nav a { color: var(--muted); text-decoration: none; }
+    .site-nav a:hover { color: var(--accent); text-decoration: underline; }
+    .byline {
+      margin: 0 0 1.1em;
+      font-size: 1.02rem;
+    }
+    .subtitle {
+      font-size: 1.08rem;
+      line-height: 1.55;
+      margin: 0 0 1.5em;
+    }
+    .summary {
+      margin: 1.35em 0;
+      padding: 1em 1.2em;
+      background: rgba(13, 110, 110, 0.08);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+    }
+    .summary strong { color: var(--ink); }
+    pre {
+      overflow-x: auto;
+      padding: 1em 1.15em;
+      background: var(--code);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      line-height: 1.45;
+      font-size: 0.9em;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+    }
+    :not(pre) > code {
+      padding: 0.12em 0.32em;
+      background: var(--code);
+      border-radius: 3px;
+    }
+    li { margin: 0.35em 0; }
+    details.fold {
+      margin: 1.2em 0;
+      padding: 0.85em 1.1em;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    details.fold > summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+    }
+    details.fold[open] > summary { margin-bottom: 0.75em; }
+    mjx-container[display="true"] {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.35em 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.15em 0;
+      font-size: 0.93em;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.55em 0.7em;
+      text-align: left;
+    }
+    th { background: var(--surface); font-weight: 600; }
+    td.merge {
+      vertical-align: middle;
+      text-align: center;
+      background: var(--surface);
+    }
+    .n { color: var(--muted); font-size: 0.85em; }
+    .figure {
+      margin: 1.6em 0;
+      padding: 1em;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      backdrop-filter: blur(4px);
+    }
+    .figure.chart { padding: 0.85em 0.65em 0.35em; }
+    .chart-title {
+      font-family: Newsreader, Georgia, serif;
+      font-size: 1.05rem;
+      margin: 0 0 0.4rem 0.55rem;
+      color: var(--ink);
+    }
+    .chart svg { display: block; }
+    .figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+    }
+    .figcaption { margin-top: 0.85em; font-size: 0.97em; line-height: 1.5; }
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55em 1.1em;
+      margin: 0 0 1.8em;
+      padding: 0.85em 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95em;
+    }
+    .toc a { text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .callout {
+      margin: 1.4em 0;
+      padding: 1em 1.15em;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.4);
+    }
+    .eq {
+      margin: 0.9em 0;
+      padding: 0.7em 0.9em;
+      background: rgba(255,255,255,0.55);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .footer-note {
+      margin-top: 3em;
+      padding-top: 1.2em;
+      border-top: 1px solid var(--border);
+      font-size: 0.92em;
+    }
+    @media (max-width: 640px) {
+      .main { padding: 36px 16px 72px; }
+      table { font-size: 0.86em; }
+    }
+  </style>
+</head>
+<body>
+<div class="main">
+  <p class="site-nav"><a href="/post/">← Posts</a> · <a href="/">Home</a></p>
+  <h1>SSRQ: Structured Stochastic Rounding for<br>Quantization Aware Post Training on FP3</h1>
+  <p class="byline">
+    Tsun-Yi Yang
+    · 17 Jul 2026
+    <br>
+    <span class="n">Supporting AI model: Grok 4.5 High · Supporting agent: Cursor</span>
+  </p>
+  <p class="subtitle">
+    Packed FP3 cuts weight storage by <strong>~81%</strong> vs FP16
+    (\(5.33\times\) smaller) — but one-shot PTQ collapses hard
+    (<strong>71.3%</strong> on mlp9 vs <strong>95.7%</strong> FP16).
+    SSRQ recovers almost all of that loss: a short post-FP16 QAT onto FP3
+    reaches <strong>94.2%</strong> — about
+    <strong>+23%</strong> over PTQ — and deploy stays a plain RTNE FP3
+    checkpoint with no extra parameters.
+  </p>
+
+  <nav class="toc" aria-label="Sections">
+    <a href="#teaser">Result</a>
+    <a href="#why-fp3">Why FP3</a>
+    <a href="#src">SRC</a>
+    <a href="#motivation">Motivation</a>
+    <a href="#method">SSRQ</a>
+    <a href="#ssrq-ab-viz">a+b viz</a>
+    <a href="#scratch-trap">Scratch SRC</a>
+    <a href="#results">mlp9</a>
+    <a href="#ab-ablation">α/β</a>
+    <a href="#results-tf4">tf4</a>
+    <a href="#w3a8">W3A8</a>
+    <a href="#conclusion">Conclusion</a>
+  </nav>
+
+<div class="figure chart" id="teaser-chart">
+  <div class="chart-title">MNIST mlp9 · FP3 deploy accuracy: PTQ vs scratch SRC vs post-FP16 SRC/SSRQ</div>
+  <svg viewBox="0 0 900 420" width="100%" role="img"
+       aria-label="MNIST mlp9 · FP3 deploy accuracy: PTQ vs scratch SRC vs post-FP16 SRC/SSRQ">
+    <line x1="48" y1="330.0" x2="884" y2="330.0" stroke="var(--border)" stroke-width="1"/><text x="42" y="334.0" text-anchor="end" fill="var(--muted)" font-size="11">69%</text><line x1="48" y1="256.5" x2="884" y2="256.5" stroke="var(--border)" stroke-width="1"/><text x="42" y="260.5" text-anchor="end" fill="var(--muted)" font-size="11">76%</text><line x1="48" y1="183.0" x2="884" y2="183.0" stroke="var(--border)" stroke-width="1"/><text x="42" y="187.0" text-anchor="end" fill="var(--muted)" font-size="11">84%</text><line x1="48" y1="109.5" x2="884" y2="109.5" stroke="var(--border)" stroke-width="1"/><text x="42" y="113.5" text-anchor="end" fill="var(--muted)" font-size="11">91%</text><line x1="48" y1="36.0" x2="884" y2="36.0" stroke="var(--border)" stroke-width="1"/><text x="42" y="40.0" text-anchor="end" fill="var(--muted)" font-size="11">98%</text>
+    <line x1="48" y1="56.5" x2="884" y2="56.5" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="884" y="52.5" text-anchor="end" fill="var(--accent)" font-size="11">FP16 float 95.7%</text>
+    <rect x="84.0" y="56.3" width="18.0" height="273.7" fill="#3d3a36" rx="2"/><rect x="104.7" y="56.4" width="18.0" height="273.6" fill="#6b6560" rx="2"/><rect x="125.3" y="109.8" width="18.0" height="220.2" fill="#5c564c" rx="2"/><rect x="146.1" y="309.7" width="18.0" height="20.3" fill="#8a847a" rx="2"/><text x="124.0" y="346.0" text-anchor="middle" fill="var(--text)" font-size="12">PTQ</text><rect x="291.2" y="161.6" width="18.0" height="168.4" fill="#9a6b3f" rx="2"/><rect x="311.9" y="169.1" width="18.0" height="160.9" fill="#6e4a2d" rx="2"/><rect x="332.6" y="119.8" width="18.0" height="210.2" fill="#b85c38" rx="2"/><rect x="353.4" y="100.4" width="18.0" height="229.6" fill="#c4896a" rx="2"/><rect x="374.1" y="82.3" width="18.0" height="247.7" fill="#2f6f6a" rx="2"/><rect x="394.8" y="78.8" width="18.0" height="251.2" fill="#5a9a94" rx="2"/><text x="352.0" y="346.0" text-anchor="middle" fill="var(--text)" font-size="12">R=3</text><rect x="443.2" y="128.0" width="18.0" height="202.0" fill="#9a6b3f" rx="2"/><rect x="463.9" y="113.0" width="18.0" height="217.0" fill="#6e4a2d" rx="2"/><rect x="484.6" y="118.1" width="18.0" height="211.9" fill="#b85c38" rx="2"/><rect x="505.4" y="97.4" width="18.0" height="232.6" fill="#c4896a" rx="2"/><rect x="526.0" y="83.0" width="18.0" height="247.0" fill="#2f6f6a" rx="2"/><rect x="546.8" y="77.5" width="18.0" height="252.5" fill="#5a9a94" rx="2"/><text x="504.0" y="346.0" text-anchor="middle" fill="var(--text)" font-size="12">R=4</text><rect x="595.2" y="152.0" width="18.0" height="178.0" fill="#9a6b3f" rx="2"/><rect x="616.0" y="134.9" width="18.0" height="195.1" fill="#6e4a2d" rx="2"/><rect x="636.6" y="120.6" width="18.0" height="209.4" fill="#b85c38" rx="2"/><rect x="657.4" y="94.9" width="18.0" height="235.1" fill="#c4896a" rx="2"/><rect x="678.0" y="79.2" width="18.0" height="250.8" fill="#2f6f6a" rx="2"/><rect x="698.8" y="74.7" width="18.0" height="255.3" fill="#5a9a94" rx="2"/><text x="656.0" y="346.0" text-anchor="middle" fill="var(--text)" font-size="12">R=6</text><rect x="747.2" y="138.6" width="18.0" height="191.4" fill="#9a6b3f" rx="2"/><rect x="768.0" y="111.0" width="18.0" height="219.0" fill="#6e4a2d" rx="2"/><rect x="788.6" y="121.5" width="18.0" height="208.5" fill="#b85c38" rx="2"/><rect x="809.4" y="94.8" width="18.0" height="235.2" fill="#c4896a" rx="2"/><rect x="830.0" y="80.5" width="18.0" height="249.5" fill="#2f6f6a" rx="2"/><rect x="850.8" y="72.4" width="18.0" height="257.6" fill="#5a9a94" rx="2"/><text x="808.0" y="346.0" text-anchor="middle" fill="var(--text)" font-size="12">R=8</text>
+    
+    <defs>
+      <marker id="growArrowHead" markerWidth="6" markerHeight="6" refX="3" refY="3"
+              orient="auto" markerUnits="strokeWidth">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#c62828"/>
+      </marker>
+    </defs>
+    <line x1="169.1" y1="309.7" x2="169.1" y2="73.9"
+          stroke="#c62828" stroke-width="1.25" marker-end="url(#growArrowHead)"/>
+    <line x1="169.1" y1="72.4" x2="859.8" y2="72.4"
+          stroke="#c62828" stroke-width="1.25" stroke-dasharray="3 3"/>
+    <text x="174.1" y="191.0" fill="#c62828" font-size="11"
+          font-weight="600">+22.9</text>
+    <text x="174.1" y="203.0" fill="#c62828" font-size="10">
+      → SSRQ fp3</text>
+
+    <rect x="83.2" y="46.8" width="19.6" height="9.0" fill="var(--surface)"/><text x="93.0" y="54.3" text-anchor="middle" fill="var(--text)" font-size="8">95.7</text><rect x="103.9" y="46.9" width="19.6" height="9.0" fill="var(--surface)"/><text x="113.7" y="54.4" text-anchor="middle" fill="var(--text)" font-size="8">95.7</text><rect x="124.5" y="100.3" width="19.6" height="9.0" fill="var(--surface)"/><text x="134.3" y="107.8" text-anchor="middle" fill="var(--text)" font-size="8">90.5</text><rect x="145.2" y="300.2" width="19.6" height="9.0" fill="var(--surface)"/><text x="155.1" y="307.7" text-anchor="middle" fill="var(--text)" font-size="8">71.3</text><rect x="290.4" y="152.1" width="19.6" height="9.0" fill="var(--surface)"/><text x="300.2" y="159.6" text-anchor="middle" fill="var(--text)" font-size="8">85.6</text><rect x="311.1" y="159.6" width="19.6" height="9.0" fill="var(--surface)"/><text x="320.9" y="167.1" text-anchor="middle" fill="var(--text)" font-size="8">84.8</text><rect x="331.8" y="110.3" width="19.6" height="9.0" fill="var(--surface)"/><text x="341.6" y="117.8" text-anchor="middle" fill="var(--text)" font-size="8">89.6</text><rect x="352.6" y="90.9" width="19.6" height="9.0" fill="var(--surface)"/><text x="362.4" y="98.4" text-anchor="middle" fill="var(--text)" font-size="8">91.5</text><rect x="373.2" y="72.8" width="19.6" height="9.0" fill="var(--surface)"/><text x="383.1" y="80.3" text-anchor="middle" fill="var(--text)" font-size="8">93.2</text><rect x="393.9" y="69.3" width="19.6" height="9.0" fill="var(--surface)"/><text x="403.8" y="76.8" text-anchor="middle" fill="var(--text)" font-size="8">93.5</text><rect x="442.4" y="118.5" width="19.6" height="9.0" fill="var(--surface)"/><text x="452.2" y="126.0" text-anchor="middle" fill="var(--text)" font-size="8">88.8</text><rect x="463.1" y="103.5" width="19.6" height="9.0" fill="var(--surface)"/><text x="472.9" y="111.0" text-anchor="middle" fill="var(--text)" font-size="8">90.2</text><rect x="483.8" y="108.6" width="19.6" height="9.0" fill="var(--surface)"/><text x="493.6" y="116.1" text-anchor="middle" fill="var(--text)" font-size="8">89.8</text><rect x="504.6" y="87.9" width="19.6" height="9.0" fill="var(--surface)"/><text x="514.4" y="95.4" text-anchor="middle" fill="var(--text)" font-size="8">91.8</text><rect x="525.2" y="73.5" width="19.6" height="9.0" fill="var(--surface)"/><text x="535.0" y="81.0" text-anchor="middle" fill="var(--text)" font-size="8">93.1</text><rect x="546.0" y="68.0" width="19.6" height="9.0" fill="var(--surface)"/><text x="555.8" y="75.5" text-anchor="middle" fill="var(--text)" font-size="8">93.7</text><rect x="594.5" y="142.5" width="19.6" height="9.0" fill="var(--surface)"/><text x="604.2" y="150.0" text-anchor="middle" fill="var(--text)" font-size="8">86.5</text><rect x="615.2" y="125.4" width="19.6" height="9.0" fill="var(--surface)"/><text x="625.0" y="132.9" text-anchor="middle" fill="var(--text)" font-size="8">88.1</text><rect x="635.9" y="111.1" width="19.6" height="9.0" fill="var(--surface)"/><text x="645.6" y="118.6" text-anchor="middle" fill="var(--text)" font-size="8">89.5</text><rect x="656.6" y="85.4" width="19.6" height="9.0" fill="var(--surface)"/><text x="666.4" y="92.9" text-anchor="middle" fill="var(--text)" font-size="8">92.0</text><rect x="677.2" y="69.7" width="19.6" height="9.0" fill="var(--surface)"/><text x="687.0" y="77.2" text-anchor="middle" fill="var(--text)" font-size="8">93.5</text><rect x="698.0" y="65.2" width="19.6" height="9.0" fill="var(--surface)"/><text x="707.8" y="72.7" text-anchor="middle" fill="var(--text)" font-size="8">93.9</text><rect x="746.5" y="129.1" width="19.6" height="9.0" fill="var(--surface)"/><text x="756.2" y="136.6" text-anchor="middle" fill="var(--text)" font-size="8">87.8</text><rect x="767.2" y="101.5" width="19.6" height="9.0" fill="var(--surface)"/><text x="777.0" y="109.0" text-anchor="middle" fill="var(--text)" font-size="8">90.4</text><rect x="787.9" y="112.0" width="19.6" height="9.0" fill="var(--surface)"/><text x="797.6" y="119.5" text-anchor="middle" fill="var(--text)" font-size="8">89.4</text><rect x="808.6" y="85.3" width="19.6" height="9.0" fill="var(--surface)"/><text x="818.4" y="92.8" text-anchor="middle" fill="var(--text)" font-size="8">92.0</text><rect x="829.2" y="71.0" width="19.6" height="9.0" fill="var(--surface)"/><text x="839.0" y="78.5" text-anchor="middle" fill="var(--text)" font-size="8">93.4</text><rect x="850.0" y="62.9" width="19.6" height="9.0" fill="var(--surface)"/><text x="859.8" y="70.4" text-anchor="middle" fill="var(--text)" font-size="8">94.2</text>
+    <text x="48.0" y="366.0" fill="var(--text)" font-size="11" font-weight="700">PTQ</text><rect x="48.0" y="372.0" width="10" height="10" fill="#3d3a36" rx="1"/><text x="62.0" y="381.0" fill="var(--muted)" font-size="11">fp8</text><rect x="136.0" y="372.0" width="10" height="10" fill="#6b6560" rx="1"/><text x="150.0" y="381.0" fill="var(--muted)" font-size="11">fp6</text><rect x="48.0" y="387.0" width="10" height="10" fill="#5c564c" rx="1"/><text x="62.0" y="396.0" fill="var(--muted)" font-size="11">fp4</text><rect x="136.0" y="387.0" width="10" height="10" fill="#8a847a" rx="1"/><text x="150.0" y="396.0" fill="var(--muted)" font-size="11">fp3</text><text x="326.7" y="366.0" fill="var(--text)" font-size="11" font-weight="700">Scratch-QAT</text><rect x="326.7" y="372.0" width="10" height="10" fill="#9a6b3f" rx="1"/><text x="340.7" y="381.0" fill="var(--muted)" font-size="11">SRC @2000</text><rect x="414.7" y="372.0" width="10" height="10" fill="#6e4a2d" rx="1"/><text x="428.7" y="381.0" fill="var(--muted)" font-size="11">SRC @5000</text><text x="605.3" y="366.0" fill="var(--text)" font-size="11" font-weight="700">Post-QAT</text><rect x="605.3" y="372.0" width="10" height="10" fill="#b85c38" rx="1"/><text x="619.3" y="381.0" fill="var(--muted)" font-size="11">SRC @1000</text><rect x="693.3" y="372.0" width="10" height="10" fill="#c4896a" rx="1"/><text x="707.3" y="381.0" fill="var(--muted)" font-size="11">SRC @2000</text><rect x="605.3" y="387.0" width="10" height="10" fill="#2f6f6a" rx="1"/><text x="619.3" y="396.0" fill="var(--muted)" font-size="11">SSRQ @1000</text><rect x="693.3" y="387.0" width="10" height="10" fill="#5a9a94" rx="1"/><text x="707.3" y="396.0" fill="var(--muted)" font-size="11">SSRQ @2000</text>
+  </svg>
+</div>
+
+  
+  <p class="figcaption">
+    Deploy (RTNE) test accuracy on MNIST <code>mlp9</code>, seeds
+    161–164. One-shot PTQ-FP3 collapses (~71%). Scratch SRC recovers some ground.
+    Warm-starting from FP16 @ 5000 and continuing with SSRQ closes most of the
+    gap to FP16 float (~95.7%), beating post-FP16 SRC by ~2–4&nbsp;pp across
+    \(R\in\{2,3,4,6,8\}\).
+  </p>
+
+  <div class="summary" id="teaser">
+    <strong>Takeaway.</strong>
+    FP3 buys an <strong>~81% param-storage cut</strong> vs FP16
+    (\(5.33\times\) smaller packed weights). One-shot PTQ throws most of that
+    win away (<strong>71.29%</strong> on mlp9). SSRQ as a short
+    <em>quantization-aware post-training</em> step — FP16 master → SSRQ QAT →
+    RTNE snap — recovers it:
+    <strong>94.16% ± 0.40</strong> (\(R=8\), 2000 steps) vs FP16
+    <strong>95.69%</strong> — within ~1.5&nbsp;pp, at ~1/5 the weight footprint,
+    with no extra deploy parameters.
+  </div>
+
+  <h2 id="why-fp3">Why FP3 is a different regime</h2>
+  <p>
+    Compact formats are cheap to store and multiply, but many weights are not
+    exactly representable on the lattice. Train in high precision and snap once,
+    and you often lose accuracy. Train <em>for</em> that lattice — update wide,
+    round back each step — and you can find better deploy weights. That is the
+    setting of
+    <a href="https://graphcore-research.github.io/2026-05-04-stochastic-rounding/">Graphcore’s stochastic-rounding work</a>
+    and
+    <a href="https://arxiv.org/pdf/2504.20634">ARITH 2025</a>.
+    Push the lattice one step coarser — to FP3 — and the story gets harder:
+    PTQ variance explodes, and scratch SRC alone leaves a clear gap to FP16.
+  </p>
+  <p>
+    The storage win is real. Format alias <code>fp3</code> =
+    <code>p3109_k3p2sf</code> is a <strong>3-bit</strong> signed finite lattice
+    (7 values). Against an FP16 master (2&nbsp;bytes/param), a pure packed FP3
+    dump is \(16/3 \approx 5.33\times\) smaller — about <strong>81%</strong>
+    less weight storage — before counting a tiny per-tensor scale header:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Model</th>
+        <th>#params</th>
+        <th>FP16 master</th>
+        <th>Pure FP3 (packed)</th>
+        <th>Saving vs FP16</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>mlp9</code></td>
+        <td>79,488</td>
+        <td>155.3&nbsp;KiB</td>
+        <td>29.1&nbsp;KiB</td>
+        <td><strong>5.33×</strong> / 81.2%</td>
+      </tr>
+      <tr>
+        <td><code>tf4</code></td>
+        <td>202,496</td>
+        <td>395.5&nbsp;KiB</td>
+        <td>74.2&nbsp;KiB</td>
+        <td><strong>5.33×</strong> / 81.2%</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="note">
+    Sizes count every <code>dim ≥ 1</code> parameter (same coverage as deploy
+    RTNE). FP3 column is bit-packed at 3&nbsp;bits/param; a float32 scale per
+    tensor adds &lt;0.3&nbsp;KiB. Activations / optimizer state are not included.
+  </p>
+  <p>
+    On the same <code>mlp9</code> probe (depth 9, hidden 64), after FP16 training
+    for 5000 steps:
+  </p>
+  <table>
+    <thead>
+      <tr><th>Deploy snap</th><th>Test acc (mean ± std)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>FP16 · float</td><td><strong>95.69%</strong> ± 0.54</td></tr>
+      <tr><td>PTQ fp8 · RTNE</td><td><strong>95.71%</strong> ± 0.45</td></tr>
+      <tr><td>PTQ fp6 · RTNE</td><td><strong>95.70%</strong> ± 0.64</td></tr>
+      <tr><td>PTQ fp4 · RTNE</td><td><strong>90.55%</strong> ± 1.52</td></tr>
+      <tr><td>PTQ fp3 · RTNE</td><td><strong>71.29%</strong> ± 9.29</td></tr>
+    </tbody>
+  </table>
+  <p class="note">
+    Same test split (seed 161) for every run.
+  </p>
+  <p>
+    FP8/FP6 PTQ is essentially free. FP4 already hurts. FP3 is a cliff:
+    one-shot RTNE is not a deployable policy — you pay the 81% size cut, then
+    lose most of the accuracy unless you train <em>for</em> that lattice.
+    That is the setting where quantization-aware training with stochastic
+    rounding matters.
+  </p>
+
+  <h2 id="src">SRC: centered stochastic rounding</h2>
+  <p>
+    Round-to-nearest-even (RTNE) is the obvious deploy snap, but during
+    training it stalls on a coarse lattice: once updates fall below half a
+    bin, the rounded weight stops moving. Stochastic rounding gets
+    optimization unstuck: ideal SR rounds \(x\) up or down with probability
+    given by the fractional part
+    (\(\operatorname{SR}(x,u)=\lfloor x+u\rfloor\), \(u\sim U[0,1]\)), so
+    \(\mathbb{E}_u[\operatorname{SR}(x,u)]=x\).
+  </p>
+  <p>
+    Hardware does not hand you infinite-precision \(u\). With an \(R\)-bit
+    integer \(K\in\{0,\ldots,2^R-1\}\), the floor form
+    \(\lfloor x+K/2^R\rfloor\) is biased for small \(R\).
+    <a href="https://graphcore-research.github.io/2026-05-04-stochastic-rounding/">Graphcore’s fix</a>
+    is to center the comparator — call it SRC. On a weight matrix, ordinary
+    SRC draws a fresh independent \(K_{ij}\) at every entry each step:
+  </p>
+  <div class="eq">
+  \[
+    \operatorname{SRC}(x;K)
+    =
+    \left\lfloor x+\frac{K+\tfrac12}{2^R}\right\rfloor,
+    \qquad
+    W^{q}
+    =
+    \operatorname{SRC}\!\bigl(\operatorname{scaled}(W);\,K\bigr),
+    \qquad
+    K_{ij}\sim\mathrm{Unif}\{{0,\ldots,2^R-1\}}.
+  \]
+  </div>
+  <p>
+    Optimizer math stays wide; the forward / backward see the rounded
+    weights. At the end of training, drop the randomness and deploy with one
+    RTNE snap — same footprint as PTQ.
+  </p>
+  <p class="note">
+    Same story, more detail:
+    <a href="https://graphcore-research.github.io/2026-05-04-stochastic-rounding/">Graphcore blog</a>
+    ·
+    <a href="https://arxiv.org/pdf/2504.20634">ARITH 2025</a>
+    ·
+    <a href="https://github.com/graphcore-research/arith25-stochastic-rounding">arith25-stochastic-rounding</a>.
+  </p>
+
+  <h2 id="motivation">Motivation: post-train the lattice, not the network from scratch</h2>
+  <p>
+    On FP3, one-shot PTQ collapses and scratch QAT plateaus below FP16.
+    Continuing from an FP16 master with a short quantization-aware
+    post-training step recovers most of the gap — so the hard work is
+    <em>settling weights onto the lattice</em>, not rediscovering the task
+    under a brutal codebook. Stochastic rounding (SRC) already works in that
+    post-training role, but leaves a few points on the table.
+  </p>
+  <p>
+    The mental model is where the noise comes from:
+  </p>
+  <div class="callout">
+    <ol>
+      <li>
+        <strong>SRC is pure stochastic.</strong>
+        Each draw of \(K\) is fresh randomness — no data-driven factor, no
+        memory of which round-up / round-down choices helped the loss.
+      </li>
+      <li>
+        <strong>SRC is element-wise IID.</strong>
+        Entries do not share structure: nothing is learned jointly across
+        rows, columns, or layers. The only coupling is through the weight
+        update itself.
+      </li>
+    </ol>
+  </div>
+  <div class="summary">
+    <strong>SSRQ adds cheap separable structure.</strong>
+    Same SRC cast, but \(K\) is biased by learned axis logits \(a,b\) (plus a little fresh \(\xi\)).
+    That gives a low-rank, data-driven preference over the rounding field — structured information instead of pure noise — then \(a,b\) are dropped at deploy.
+  </div>
+  <p>
+    So SSRQ keeps Graphcore’s SRC rounder unchanged and only changes how
+    \(K\) is proposed — used as a short <em>continuation</em> after the
+    high-precision run:
+  </p>
+  <div class="callout">
+    <ol>
+      <li>Train masters in FP16 (here 5000 steps).</li>
+      <li>Load those masters; run a short QAT with SSRQ (or SRC) onto FP3.</li>
+      <li>Discard train-time noise params \(a,b\) and \(\xi\); deploy with one RTNE snap.</li>
+    </ol>
+  </div>
+  <p>
+    Inference footprint matches PTQ / SRC: ordinary FP3 weights, no learned
+    dither, no lookup table. The only change is which FP3 points the masters
+    settle on before the final snap.
+  </p>
+
+  <h2 id="method">SSRQ: same rounder, a structured draw of \(K\)</h2>
+  <p>
+    Structured Stochastic Rounding (SSRQ) does not invent a new FP3 cast. It
+    keeps \(\operatorname{SRC}(\,\cdot\,;K)\) exactly. The only change is how
+    \(K\) is proposed: mix fresh Uniform noise \(\xi\) with a learned
+    row–column preference, then feed that \(K\) into the unchanged Graphcore
+    cast:
+  </p>
+  <div class="eq">
+  \[
+    r_{ij}
+    =
+    \bigl(\alpha\,\xi_{ij} + \beta\,\sigma(a_i + b_j)\bigr)\operatorname{mod} 1,
+    \qquad
+    K_{ij}=\lfloor r_{ij}\,2^{R}\rfloor,
+    \qquad
+    \xi_{ij}\sim U[0,1],
+  \]
+  \[
+    W^{q}
+    =
+    \operatorname{SRC}\!\bigl(\operatorname{scaled}(W);\,K\bigr),
+    \qquad
+    \sigma(z)=\frac{1}{1+e^{-z}}\in(0,1).
+  \]
+  </div>
+  <p>
+    For each weight matrix \(W\in\mathbb{R}^{m\times n}\), the vectors
+    \(a\in\mathbb{R}^{m}\) and \(b\in\mathbb{R}^{n}\) are
+    <strong>learnable logits</strong> — one scalar per row and per column —
+    trained only during QAT (not part of deploy). Entry \((i,j)\) shares
+    structure through the rank-1 field \(a_i+b_j\): rows with large \(a_i\)
+    (and columns with large \(b_j\)) get a systematically different rounding
+    bias. That is cheap: \(m+n\) extras instead of \(mn\).
+    \(\sigma\) turns those logits into a <em>rounding preference</em> in
+    \((0,1)\): near \(0\) or \(1\) pushes the dither toward rounding down or
+    up; at init \(a=b=\mathbf{0}\) gives \(\sigma(0)=\tfrac12\) (no
+    preference). Defaults \(\alpha=\beta=0.5\); \(\xi\) is redrawn each
+    step. Forward / backward see the rounded weights; the STE is identity. At
+    deploy, drop \(a\), \(b\), and \(\xi\), and snap with
+    \(W^{\mathrm{deploy}}=\operatorname{RTNE}(\operatorname{scaled}(W))\).
+  </p>
+
+  <h3 id="fake-vs-inplace">Fake-quant (this work) vs inplace cast</h3>
+  <p>
+    Graphcore’s SR story is often told in an <em>inplace</em> training setting:
+    cast weights into the target format as you go, on hardware that can round
+    in the datapath. This write-up uses the usual ML-engineering cousin —
+    <strong>STE fake quantization</strong>: keep a wide master \(W\) (FP32/FP16),
+    build a quantized view \(W^q\) each step via
+    <code>functional_call</code>, and send gradients back to the master. Deploy
+    is then one RTNE snap of that master onto FP3. Same rounding math; different
+    bookkeeping — and it runs on ordinary PyTorch without custom inplace
+    kernels.
+  </p>
+  <p>
+    Scope of the quantizer during QAT: <strong>weights only</strong>. Activations
+    stay in full precision (FP16/FP32 matmuls). In the common weight/activation
+    bit-width shorthand, training/deploy here is
+    <strong><code>W3A16</code></strong> — 3-bit FP3 weights, wide activations.
+    We also post-hoc evaluate the same RTNE FP3 weights under
+    <strong><code>W3A8</code></strong>
+    (fake-quant activations to INT8 or FP8 at every Linear/Conv input)
+    — see <a href="#w3a8">W3A8</a>. That is an inference stress test,
+    not activation QAT.
+  </p>
+
+  <div class="figure" id="ssrq-ab-viz">
+    <div class="chart-title">Weights stay put · \(\sigma(a_i+b_j)\) learns structure</div>
+    <img
+      src="artifacts/checkpoints/mlp9_fp3_src_ssrq/figs/ssrq_weight_ab_low_to_high.png"
+      alt="mlp9 SSRQ post-FP16: weight matrix and sigma(a+b) field from step 1 to 2000">
+    <p class="figcaption">
+      Mid-layer (<code>5.weight</code>, 64×64) during SSRQ post-FP16 QAT
+      (\(R=8\), \(\alpha=\beta=0.5\), seed 161). Top: float master weights —
+      almost unchanged from step&nbsp;1→2000 (the FP16 basin is already good).
+      Bottom: structured preference \(\sigma(a_i+b_j)\) — starts flat (~0.5),
+      then grows a separable row/column grid that biases which FP3 neighbors
+      get chosen. At deploy, \(a,b\) are discarded; only the settled weights
+      remain.
+    </p>
+  </div>
+
+  <h2 id="scratch-trap">Scratch SRC on FP3</h2>
+  <p>
+    Train from random init with IID SRC onto FP3, then RTNE-deploy. That already
+    beats PTQ (~71%), but on this seed grid it plateaus around the high 80s to
+    low 90s — still several points short of FP16 float (~95.7%).
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Scratch SRC · FP3 · RTNE</th>
+        <th>@ 2000</th>
+        <th>@ 5000</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>\(R=2\)</td><td>83.14 ± 5.13</td><td>90.12 ± 1.77</td></tr>
+      <tr><td>\(R=3\)</td><td>85.56 ± 2.59</td><td>84.84 ± 5.23</td></tr>
+      <tr><td>\(R=4\)</td><td>88.80 ± 3.06</td><td>90.25 ± 1.25</td></tr>
+      <tr><td>\(R=6\)</td><td>86.49 ± 1.50</td><td>88.14 ± 4.41</td></tr>
+      <tr><td>\(R=8\)</td><td>87.78 ± 1.86</td><td>90.44 ± 0.98</td></tr>
+    </tbody>
+  </table>
+  <p>
+    That is why SSRQ prefers a warm start: the FP16 run already found a good
+    basin; the short post-QAT only has to settle those weights onto FP3, not
+    rediscover the task under a brutal lattice.
+  </p>
+
+  <h2 id="results">Post-FP16 results · mlp9</h2>
+  <p>
+    Load FP16 masters @ 5000, continue QAT on FP3 for 1000 or 2000 steps.
+    Report deploy RTNE accuracy (mean ± std over 4 seeds).
+    All cells below are <strong><code>W3A16</code></strong>: FP3 weights,
+    float activations.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>FP16 @ 5000</th>
+        <th>\(R\)</th>
+        <th colspan="4" style="text-align:center"><code>W3A16</code> · FP3 weights · float acts</th>
+      </tr>
+      <tr>
+        <th></th>
+        <th></th>
+        <th>+ SRC @ 1000</th>
+        <th>+ SRC @ 2000</th>
+        <th>+ SSRQ @ 1000</th>
+        <th>+ SSRQ @ 2000</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td rowspan="5" class="merge"><strong>95.69%</strong> ± 0.54<br><span class="n">(n=4)</span></td>
+        <td>2</td>
+        <td>89.15 ± 2.05</td><td>90.10 ± 0.92</td>
+        <td>93.06 ± 0.39</td><td>93.70 ± 0.63</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>89.59 ± 0.69</td><td>91.46 ± 0.61</td>
+        <td>93.20 ± 0.69</td><td>93.54 ± 0.72</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td>89.75 ± 0.77</td><td>91.75 ± 0.54</td>
+        <td>93.14 ± 0.79</td><td>93.66 ± 0.63</td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td>89.51 ± 2.02</td><td>91.99 ± 0.63</td>
+        <td>93.50 ± 0.55</td><td>93.94 ± 0.89</td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td>89.42 ± 1.30</td><td>92.00 ± 0.31</td>
+        <td>93.38 ± 0.38</td><td><strong>94.16 ± 0.40</strong></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="summary">
+    <ul style="margin:0; padding-left:1.2em;">
+      <li>SSRQ beats SRC at every \((R, \text{budget})\) pair in this grid.</li>
+      <li>Even \(R=2\) SSRQ post-QAT (~93.7% @ 2000) beats long scratch SRC (~90%).</li>
+      <li>Gap to FP16 shrinks to ~1.5&nbsp;pp at best; gap to PTQ-FP3 is ~+23&nbsp;pp.</li>
+      <li>Extra train storage for \(a,b\) is ~2% of weights on <code>mlp9</code>; deploy drops them.</li>
+    </ul>
+  </div>
+
+  <h2 id="ab-ablation">Ablation · \(\alpha\) / \(\beta\) at \(R=4\)</h2>
+  <p>
+    Recall the dither mix
+    \(r_{ij}=(\alpha\,\xi_{ij}+\beta\,\sigma(a_i+b_j))\bmod 1\).
+    Default is \(\alpha=\beta=0.5\). Same post-FP16 recipe
+    (\(R=4\), 2000 steps, seeds 161–164), turn one term off on both probes:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>SSRQ mix</th>
+        <th>Meaning</th>
+        <th><code>mlp9</code></th>
+        <th><code>tf4</code></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>\(\alpha=0.5\), \(\beta=0.5\)</td>
+        <td>default mix</td>
+        <td><strong>93.66 ± 0.63</strong></td>
+        <td><strong>85.21 ± 1.92</strong></td>
+      </tr>
+      <tr>
+        <td>\(\alpha=0\), \(\beta=1\)</td>
+        <td>structure only (no IID \(\xi\))</td>
+        <td>63.49 ± 6.23</td>
+        <td>70.59 ± 7.34</td>
+      </tr>
+      <tr>
+        <td>\(\alpha=1\), \(\beta=0\)</td>
+        <td>noise only (no \(\sigma(a+b)\))</td>
+        <td>91.05 ± 1.48</td>
+        <td>76.80 ± 8.26</td>
+      </tr>
+      <tr>
+        <td colspan="2">SRC post-FP16 (IID control)</td>
+        <td>91.75 ± 0.54</td>
+        <td>74.09 ± 7.31</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="summary">
+    <ul style="margin:0; padding-left:1.2em;">
+      <li>Structure alone hurts on both models — without fresh \(\xi\), deploy
+          drops hard (<code>mlp9</code> ~−30&nbsp;pp; <code>tf4</code> ~−15&nbsp;pp).</li>
+      <li>Noise alone (\(\alpha=1,\beta=0\)) lands near SRC on both probes.</li>
+      <li>The default mix wins on both: IID dither and learned preference are
+          both needed.</li>
+    </ul>
+  </div>
+
+
+  <h2 id="results-tf4">Post-FP16 results · tf4</h2>
+  <p>
+    Same recipe on MNIST <code>tf4</code> (4-layer transformer): FP16 masters @
+    5000, then SRC/SSRQ post-QAT onto FP3 for 1000 or 2000 steps. Seeds 161–164.
+    No scratch-SRC grid on this probe — chart is PTQ vs post-FP16 only.
+  </p>
+
+  <div class="figure chart" id="tf4-chart">
+  <div class="chart-title">MNIST tf4 · FP3 deploy accuracy: PTQ vs post-FP16 SRC/SSRQ</div>
+<svg viewBox="0 0 900 420" width="100%" role="img"
+       aria-label="MNIST tf4 · FP3 deploy accuracy: PTQ vs post-FP16 SRC/SSRQ">
+    <line x1="48" y1="330.0" x2="884" y2="330.0" stroke="var(--border)" stroke-width="1"/><text x="42" y="334.0" text-anchor="end" fill="var(--muted)" font-size="11">51%</text><line x1="48" y1="256.5" x2="884" y2="256.5" stroke="var(--border)" stroke-width="1"/><text x="42" y="260.5" text-anchor="end" fill="var(--muted)" font-size="11">61%</text><line x1="48" y1="183.0" x2="884" y2="183.0" stroke="var(--border)" stroke-width="1"/><text x="42" y="187.0" text-anchor="end" fill="var(--muted)" font-size="11">71%</text><line x1="48" y1="109.5" x2="884" y2="109.5" stroke="var(--border)" stroke-width="1"/><text x="42" y="113.5" text-anchor="end" fill="var(--muted)" font-size="11">81%</text><line x1="48" y1="36.0" x2="884" y2="36.0" stroke="var(--border)" stroke-width="1"/><text x="42" y="40.0" text-anchor="end" fill="var(--muted)" font-size="11">91%</text>
+    <line x1="48" y1="56.3" x2="884" y2="56.3" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="884" y="52.3" text-anchor="end" fill="var(--accent)" font-size="11">FP16 float 88.2%</text>
+    <rect x="77.6" y="57.4" width="18.0" height="272.6" fill="#3d3a36" rx="2"/><rect x="98.3" y="58.8" width="18.0" height="271.2" fill="#6b6560" rx="2"/><rect x="119.0" y="75.1" width="18.0" height="254.9" fill="#5c564c" rx="2"/><rect x="139.7" y="309.7" width="18.0" height="20.3" fill="#8a847a" rx="2"/><text x="117.7" y="346.0" text-anchor="middle" fill="var(--text)" font-size="12">PTQ</text><rect x="216.9" y="181.8" width="18.0" height="148.2" fill="#b85c38" rx="2"/><rect x="237.6" y="169.0" width="18.0" height="161.0" fill="#c4896a" rx="2"/><rect x="258.3" y="82.0" width="18.0" height="248.0" fill="#2f6f6a" rx="2"/><rect x="279.0" y="74.2" width="18.0" height="255.8" fill="#5a9a94" rx="2"/><text x="257.0" y="346.0" text-anchor="middle" fill="var(--text)" font-size="12">R=2</text><rect x="356.3" y="206.1" width="18.0" height="123.9" fill="#b85c38" rx="2"/><rect x="377.0" y="154.5" width="18.0" height="175.5" fill="#c4896a" rx="2"/><rect x="397.7" y="81.5" width="18.0" height="248.5" fill="#2f6f6a" rx="2"/><rect x="418.4" y="77.0" width="18.0" height="253.0" fill="#5a9a94" rx="2"/><text x="396.3" y="346.0" text-anchor="middle" fill="var(--text)" font-size="12">R=3</text><rect x="495.6" y="154.3" width="18.0" height="175.7" fill="#b85c38" rx="2"/><rect x="516.3" y="161.0" width="18.0" height="169.0" fill="#c4896a" rx="2"/><rect x="537.0" y="85.6" width="18.0" height="244.4" fill="#2f6f6a" rx="2"/><rect x="557.7" y="78.2" width="18.0" height="251.8" fill="#5a9a94" rx="2"/><text x="535.7" y="346.0" text-anchor="middle" fill="var(--text)" font-size="12">R=4</text><rect x="634.9" y="177.5" width="18.0" height="152.5" fill="#b85c38" rx="2"/><rect x="655.6" y="179.5" width="18.0" height="150.5" fill="#c4896a" rx="2"/><rect x="676.3" y="83.4" width="18.0" height="246.6" fill="#2f6f6a" rx="2"/><rect x="697.0" y="80.0" width="18.0" height="250.0" fill="#5a9a94" rx="2"/><text x="675.0" y="346.0" text-anchor="middle" fill="var(--text)" font-size="12">R=6</text><rect x="774.3" y="191.8" width="18.0" height="138.2" fill="#b85c38" rx="2"/><rect x="795.0" y="156.2" width="18.0" height="173.8" fill="#c4896a" rx="2"/><rect x="815.7" y="77.0" width="18.0" height="253.0" fill="#2f6f6a" rx="2"/><rect x="836.4" y="75.3" width="18.0" height="254.7" fill="#5a9a94" rx="2"/><text x="814.3" y="346.0" text-anchor="middle" fill="var(--text)" font-size="12">R=8</text>
+    
+    <defs>
+      <marker id="growArrowHeadTf4" markerWidth="6" markerHeight="6" refX="3" refY="3"
+              orient="auto" markerUnits="strokeWidth">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#c62828"/>
+      </marker>
+    </defs>
+    <line x1="162.7" y1="309.7" x2="162.7" y2="75.7"
+          stroke="#c62828" stroke-width="1.25" marker-end="url(#growArrowHeadTf4)"/>
+    <line x1="162.7" y1="74.2" x2="288.0" y2="74.2"
+          stroke="#c62828" stroke-width="1.25" stroke-dasharray="3 3"/>
+    <text x="167.7" y="192.0" fill="#c62828" font-size="11"
+          font-weight="600">+31.6</text>
+    <text x="167.7" y="204.0" fill="#c62828" font-size="10">
+      → SSRQ fp3</text>
+
+    <rect x="76.8" y="47.9" width="19.6" height="9.0" fill="var(--surface)"/><text x="86.6" y="55.4" text-anchor="middle" fill="var(--text)" font-size="8">88.0</text><rect x="97.5" y="49.3" width="19.6" height="9.0" fill="var(--surface)"/><text x="107.3" y="56.8" text-anchor="middle" fill="var(--text)" font-size="8">87.8</text><rect x="118.2" y="65.6" width="19.6" height="9.0" fill="var(--surface)"/><text x="128.0" y="73.1" text-anchor="middle" fill="var(--text)" font-size="8">85.6</text><rect x="138.9" y="300.2" width="19.6" height="9.0" fill="var(--surface)"/><text x="148.7" y="307.7" text-anchor="middle" fill="var(--text)" font-size="8">54.1</text><rect x="216.1" y="172.3" width="19.6" height="9.0" fill="var(--surface)"/><text x="225.9" y="179.8" text-anchor="middle" fill="var(--text)" font-size="8">71.3</text><rect x="236.8" y="159.5" width="19.6" height="9.0" fill="var(--surface)"/><text x="246.6" y="167.0" text-anchor="middle" fill="var(--text)" font-size="8">73.0</text><rect x="257.5" y="72.5" width="19.6" height="9.0" fill="var(--surface)"/><text x="267.3" y="80.0" text-anchor="middle" fill="var(--text)" font-size="8">84.7</text><rect x="278.2" y="64.7" width="19.6" height="9.0" fill="var(--surface)"/><text x="288.0" y="72.2" text-anchor="middle" fill="var(--text)" font-size="8">85.8</text><rect x="355.5" y="196.6" width="19.6" height="9.0" fill="var(--surface)"/><text x="365.3" y="204.1" text-anchor="middle" fill="var(--text)" font-size="8">68.0</text><rect x="376.2" y="145.0" width="19.6" height="9.0" fill="var(--surface)"/><text x="386.0" y="152.5" text-anchor="middle" fill="var(--text)" font-size="8">75.0</text><rect x="396.9" y="72.0" width="19.6" height="9.0" fill="var(--surface)"/><text x="406.7" y="79.5" text-anchor="middle" fill="var(--text)" font-size="8">84.8</text><rect x="417.6" y="67.5" width="19.6" height="9.0" fill="var(--surface)"/><text x="427.4" y="75.0" text-anchor="middle" fill="var(--text)" font-size="8">85.4</text><rect x="494.8" y="144.8" width="19.6" height="9.0" fill="var(--surface)"/><text x="504.6" y="152.3" text-anchor="middle" fill="var(--text)" font-size="8">75.0</text><rect x="515.5" y="151.5" width="19.6" height="9.0" fill="var(--surface)"/><text x="525.3" y="159.0" text-anchor="middle" fill="var(--text)" font-size="8">74.1</text><rect x="536.2" y="76.1" width="19.6" height="9.0" fill="var(--surface)"/><text x="546.0" y="83.6" text-anchor="middle" fill="var(--text)" font-size="8">84.2</text><rect x="556.9" y="68.7" width="19.6" height="9.0" fill="var(--surface)"/><text x="566.7" y="76.2" text-anchor="middle" fill="var(--text)" font-size="8">85.2</text><rect x="634.1" y="168.0" width="19.6" height="9.0" fill="var(--surface)"/><text x="643.9" y="175.5" text-anchor="middle" fill="var(--text)" font-size="8">71.9</text><rect x="654.9" y="170.0" width="19.6" height="9.0" fill="var(--surface)"/><text x="664.6" y="177.5" text-anchor="middle" fill="var(--text)" font-size="8">71.6</text><rect x="675.5" y="73.9" width="19.6" height="9.0" fill="var(--surface)"/><text x="685.3" y="81.4" text-anchor="middle" fill="var(--text)" font-size="8">84.5</text><rect x="696.2" y="70.5" width="19.6" height="9.0" fill="var(--surface)"/><text x="706.0" y="78.0" text-anchor="middle" fill="var(--text)" font-size="8">85.0</text><rect x="773.5" y="182.3" width="19.6" height="9.0" fill="var(--surface)"/><text x="783.3" y="189.8" text-anchor="middle" fill="var(--text)" font-size="8">70.0</text><rect x="794.2" y="146.7" width="19.6" height="9.0" fill="var(--surface)"/><text x="804.0" y="154.2" text-anchor="middle" fill="var(--text)" font-size="8">74.7</text><rect x="814.9" y="67.5" width="19.6" height="9.0" fill="var(--surface)"/><text x="824.7" y="75.0" text-anchor="middle" fill="var(--text)" font-size="8">85.4</text><rect x="835.6" y="65.8" width="19.6" height="9.0" fill="var(--surface)"/><text x="845.4" y="73.3" text-anchor="middle" fill="var(--text)" font-size="8">85.6</text>
+    <text x="48.0" y="366.0" fill="var(--text)" font-size="11" font-weight="700">PTQ</text><rect x="48.0" y="372.0" width="10" height="10" fill="#3d3a36" rx="1"/><text x="62.0" y="381.0" fill="var(--muted)" font-size="11">fp8</text><rect x="136.0" y="372.0" width="10" height="10" fill="#6b6560" rx="1"/><text x="150.0" y="381.0" fill="var(--muted)" font-size="11">fp6</text><rect x="48.0" y="387.0" width="10" height="10" fill="#5c564c" rx="1"/><text x="62.0" y="396.0" fill="var(--muted)" font-size="11">fp4</text><rect x="136.0" y="387.0" width="10" height="10" fill="#8a847a" rx="1"/><text x="150.0" y="396.0" fill="var(--muted)" font-size="11">fp3</text><text x="466.0" y="366.0" fill="var(--text)" font-size="11" font-weight="700">Post-QAT</text><rect x="466.0" y="372.0" width="10" height="10" fill="#b85c38" rx="1"/><text x="480.0" y="381.0" fill="var(--muted)" font-size="11">SRC @1000</text><rect x="554.0" y="372.0" width="10" height="10" fill="#c4896a" rx="1"/><text x="568.0" y="381.0" fill="var(--muted)" font-size="11">SRC @2000</text><rect x="466.0" y="387.0" width="10" height="10" fill="#2f6f6a" rx="1"/><text x="480.0" y="396.0" fill="var(--muted)" font-size="11">SSRQ @1000</text><rect x="554.0" y="387.0" width="10" height="10" fill="#5a9a94" rx="1"/><text x="568.0" y="396.0" fill="var(--muted)" font-size="11">SSRQ @2000</text>
+  </svg>
+  </div>
+  <p class="figcaption">
+    Deploy (RTNE) test accuracy on MNIST <code>tf4</code>. PTQ-FP3 collapses
+    (~54%). Post-FP16 SSRQ recovers to the mid-80s across
+    \(R\in\{2,3,4,6,8\}\), beating post-FP16 SRC by ~10–15&nbsp;pp and closing
+    most of the gap to FP16 float (~88.2%).
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Deploy snap</th><th>Test acc (mean ± std)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>FP16 · float</td><td><strong>88.16%</strong> ± 0.43</td></tr>
+      <tr><td>PTQ fp8 · RTNE</td><td><strong>88.01%</strong> ± 0.39</td></tr>
+      <tr><td>PTQ fp6 · RTNE</td><td><strong>87.83%</strong> ± 0.46</td></tr>
+      <tr><td>PTQ fp4 · RTNE</td><td><strong>85.64%</strong> ± 0.40</td></tr>
+      <tr><td>PTQ fp3 · RTNE</td><td><strong>54.11%</strong> ± 6.66</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    Post-QAT cells below are <strong><code>W3A16</code></strong>: FP3 weights,
+    float activations.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>FP16 @ 5000</th>
+        <th>\(R\)</th>
+        <th colspan="4" style="text-align:center"><code>W3A16</code> · FP3 weights · float acts</th>
+      </tr>
+      <tr>
+        <th></th>
+        <th></th>
+        <th>+ SRC @ 1000</th>
+        <th>+ SRC @ 2000</th>
+        <th>+ SSRQ @ 1000</th>
+        <th>+ SSRQ @ 2000</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td rowspan="5" class="merge"><strong>88.16%</strong> ± 0.43<br><span class="n">(n=4)</span></td>
+        <td>2</td>
+        <td>71.30 ± 9.97</td><td>73.03 ± 3.12</td>
+        <td>84.71 ± 3.02</td><td><strong>85.75 ± 1.50</strong></td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>68.04 ± 15.59</td><td>74.96 ± 5.32</td>
+        <td>84.78 ± 1.28</td><td>85.38 ± 1.51</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td>74.99 ± 6.90</td><td>74.09 ± 7.31</td>
+        <td>84.22 ± 2.06</td><td>85.21 ± 1.92</td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td>71.88 ± 7.37</td><td>71.61 ± 3.83</td>
+        <td>84.53 ± 1.10</td><td>84.97 ± 2.74</td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td>69.95 ± 16.29</td><td>74.74 ± 5.26</td>
+        <td>85.38 ± 1.65</td><td>85.60 ± 1.44</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="summary">
+    <ul style="margin:0; padding-left:1.2em;">
+      <li>Best cell: <strong>SSRQ post-FP16, \(R=2\), 2000 steps → 85.75% ± 1.50</strong>
+          vs PTQ-FP3 <strong>54.11%</strong> and FP16 <strong>88.16%</strong>
+          (~+31.6&nbsp;pp over PTQ; ~2.4&nbsp;pp shy of FP16).</li>
+      <li>SSRQ beats SRC at every \((R, \text{budget})\) pair; SRC is high-variance on this grid.</li>
+      <li>SSRQ is flatter in \(R\) than on <code>mlp9</code> — even \(R=2\) is competitive.</li>
+    </ul>
+  </div>
+
+  <h2 id="w3a8">Post-hoc <code>W3A8</code> · FP3 weights, 8-bit activations</h2>
+  <p>
+    Take the SSRQ post-FP16 @&nbsp;2000 RTNE masters (weight-only QAT,
+    <code>W3A16</code> train) and re-evaluate with fake-quantized activations on
+    every Linear/Conv input: per-tensor symmetric <strong>INT8</strong>, or RTNE
+    <strong>FP8</strong>.
+    No activation training — inference stress test only. Full MNIST test set
+    (10k); mean ± std over seeds 161–164.
+  </p>
+
+  <h3><code>W3A8</code> · mlp9 · SSRQ post-FP16 @ 2000</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>\(R\)</th>
+        <th><code>W3A16</code><br><span class="n">FP3 W · float A</span></th>
+        <th><code>W3A8</code> · INT8 A<br><span class="n">FP3 W · INT8 acts</span></th>
+        <th><code>W3A8</code> · FP8 A<br><span class="n">FP3 W · FP8 acts</span></th>
+        <th>Δ INT8<br><span class="n">pp vs W3A16</span></th>
+        <th>Δ FP8<br><span class="n">pp vs W3A16</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>2</td>
+        <td>93.96 ± 0.24</td>
+        <td>93.89 ± 0.29</td>
+        <td>93.93 ± 0.24</td>
+        <td>−0.07</td>
+        <td>−0.04</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>93.69 ± 0.74</td>
+        <td>93.51 ± 0.86</td>
+        <td>93.66 ± 0.72</td>
+        <td>−0.18</td>
+        <td>−0.03</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td>93.86 ± 0.36</td>
+        <td>93.34 ± 0.67</td>
+        <td>93.85 ± 0.37</td>
+        <td>−0.53</td>
+        <td>−0.01</td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td>94.08 ± 0.62</td>
+        <td>93.99 ± 0.74</td>
+        <td>94.05 ± 0.65</td>
+        <td>−0.08</td>
+        <td>−0.03</td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td><strong>94.18 ± 0.40</strong></td>
+        <td><strong>94.02 ± 0.65</strong></td>
+        <td><strong>94.20 ± 0.43</strong></td>
+        <td>−0.16</td>
+        <td>+0.02</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3><code>W3A8</code> · tf4 · SSRQ post-FP16 @ 2000</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>\(R\)</th>
+        <th><code>W3A16</code><br><span class="n">FP3 W · float A</span></th>
+        <th><code>W3A8</code> · INT8 A<br><span class="n">FP3 W · INT8 acts</span></th>
+        <th><code>W3A8</code> · FP8 A<br><span class="n">FP3 W · FP8 acts</span></th>
+        <th>Δ INT8<br><span class="n">pp vs W3A16</span></th>
+        <th>Δ FP8<br><span class="n">pp vs W3A16</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>2</td>
+        <td><strong>87.17 ± 1.43</strong></td>
+        <td><strong>87.14 ± 1.42</strong></td>
+        <td><strong>87.07 ± 1.54</strong></td>
+        <td>−0.03</td>
+        <td>−0.10</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>86.67 ± 1.63</td>
+        <td>86.62 ± 1.60</td>
+        <td>86.66 ± 1.70</td>
+        <td>−0.05</td>
+        <td>−0.01</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td>86.70 ± 1.93</td>
+        <td>86.69 ± 1.91</td>
+        <td>86.71 ± 1.86</td>
+        <td>−0.01</td>
+        <td>+0.01</td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td>86.37 ± 2.24</td>
+        <td>86.36 ± 2.25</td>
+        <td>86.32 ± 2.20</td>
+        <td>−0.02</td>
+        <td>−0.05</td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td>86.89 ± 1.32</td>
+        <td>86.87 ± 1.33</td>
+        <td>86.86 ± 1.32</td>
+        <td>−0.02</td>
+        <td>−0.03</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="summary">
+    <ul style="margin:0; padding-left:1.2em;">
+      <li><code>W3A8</code> barely moves the needle: typically &lt;0.2&nbsp;pp vs
+          <code>W3A16</code> (worst cell ~0.5&nbsp;pp on mlp9 \(R=4\) INT8).</li>
+      <li>INT8 and FP8 tracks agree closely on both <code>mlp9</code> and
+          <code>tf4</code> — 8-bit acts are essentially free on these SSRQ FP3
+          checkpoints.</li>
+    </ul>
+  </div>
+
+  <h2 id="conclusion">Conclusion</h2>
+  <p>
+    Ultra-narrow formats buy storage, but one-shot PTQ assumes a float solution
+    already near a good lattice point — on FP3 that fails. Stochastic rounding
+    keeps weights moving between bins; SSRQ adds the missing piece by drawing
+    the dither with a cheap shared preference instead of IID noise, so training
+    can bias neighbor choice without changing the deploy cast. An \(\alpha/\beta\)
+    ablation at \(R=4\) on both <code>mlp9</code> and <code>tf4</code>
+    confirms both pieces matter: structure alone collapses,
+    noise alone ≈ SRC, and the default mix wins. The workable
+    recipe is <em>post-train the lattice</em>: warm-start from a wide-precision
+    basin, settle with a short structured QAT, then snap. Rounding structure is
+    train-only; deploy stays a plain deterministic checkpoint. Post-hoc
+    <code>W3A8</code> is nearly free on these checkpoints — 8-bit acts do not
+    undo the FP3-weight recovery. Natural next steps are richer shared rounding
+    preferences, joint weight–activation QAT when narrower acts are a real
+    target, and the same structured-dither idea on larger models or other
+    ultra-narrow formats — including hardware paths that cast inplace.
+  </p>
+
+</div>
+<script>
+  document.querySelectorAll("details.fold").forEach((el) => {
+    el.addEventListener("toggle", () => {
+      if (!el.open || !window.MathJax || !MathJax.typesetPromise) return;
+      MathJax.typesetPromise([el]).catch(() => {});
+    });
+  });
+</script>
+</body>
+</html>
