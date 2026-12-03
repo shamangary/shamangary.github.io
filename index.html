@@ -210,29 +210,6 @@
       margin-bottom: 7px;
     }
 
-    .highlight {
-      margin-bottom: 0;
-    }
-
-    .highlight h3 {
-      font-size: 18px;
-      line-height: normal;
-      margin: 0 0 8px;
-      font-weight: 700;
-    }
-
-    .highlight p {
-      margin: 0 0 12px;
-    }
-
-    .highlight-video {
-      width: 100%;
-      border: 1px solid var(--line);
-      display: block;
-      background: #000;
-      margin-top: 4px;
-    }
-
     footer {
       color: var(--muted);
       font-size: 15px;
@@ -295,22 +272,18 @@
     </header>
 
     <main>
-      <section aria-labelledby="highlights">
-        <h2 id="highlights">Highlights</h2>
-        <div class="section-body">
-          <article class="highlight">
-            <h3><a href="/lpegs/">Beyond Correspondence: Cross-View Geometric Similarity from VGGT-Ω</a></h3>
-            <p>LPEGS ranks robot and object configurations across camera views, even when the cameras see opposite sides of a grasp. [<a href="/lpegs/">project and demos</a>] [<a href="https://arxiv.org/abs/2612.03699">arXiv</a>]</p>
-            <video class="highlight-video" controls playsinline preload="metadata" aria-label="Opposite camera views of a marked point on a phone and a robot gripper">
-              <source src="/lpegs/phone-to-robot-grasp.mp4" type="video/mp4">
-            </video>
-          </article>
-        </div>
-      </section>
-
       <section aria-labelledby="publications">
         <h2 id="publications">Publications</h2>
         <div class="section-body">
+          <article class="publication with-thumb">
+            <img class="thumb" src="/lpegs/media/lpegs-input-pair.jpg" alt="Robot state viewed from two cameras">
+            <div>
+              <h3>Beyond Correspondence: Cross-View Robot State Geometric Similarity from VGGT-Ω</h3>
+              <p class="summary">LPEGS ranks robot and object configurations across camera views, even when the cameras see opposite sides of a grasp.</p>
+              <p class="authors"><span class="me">Tsun-Yi Yang</span>, Ishan Khatri, Michael Arthur Leopold Pearce, Jarrod Lewis Williams, Thomas J. Cashman</p>
+              <p class="venue">arXiv 2026 [<a href="/lpegs/">project</a>] [<a href="https://arxiv.org/abs/2612.03699" rel="noopener">paper</a>]</p>
+            </div>
+          </article>
           <article class="publication with-thumb">
             <img class="thumb" src="assets/thumbs/vibephysics_teaser.png" alt="VibePhysics simulation teaser">
             <div>
