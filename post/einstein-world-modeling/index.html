@@ -117,14 +117,13 @@
     .byline { margin: 16px 0 26px; }
     figure { width: min(100vw - 40px, 920px); margin: 28px 0 28px 50%; transform: translateX(-50%); }
     .comparison { display: grid; grid-template-columns: 1fr 1fr; background: #000; color: #fff; user-select: none; cursor: ns-resize; touch-action: pan-x pinch-zoom; }
-    .view { position: relative; }
+    .view { position: relative; min-width: 0; }
     .view + .view { border-left: 1px solid #292724; }
     .view span { position: absolute; top: 11px; left: 14px; color: #e4ddd5; font: 14px var(--sans); }
     .view .angle { left: auto; right: 14px; font-variant-numeric: tabular-nums; }
     canvas { width: 100%; height: auto; display: block; }
     #instructions { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     #experiment, .section-art, #arc-motion { margin-block: 16px 24px; }
-    .section-art { width: 100%; }
     #arc-motion {
       scroll-margin-top: 76px;
       background: #0b1015;
@@ -140,7 +139,7 @@
     .arc-setup { display: block; width: 100%; margin-block: 12px 4px; }
     .arc-shot { background: #000; border-top: 1px solid #30363c; }
     figure a { display: block; cursor: zoom-in; }
-    figure img { display: block; width: 100%; height: auto; }
+    figure :is(img, video) { display: block; width: 100%; height: auto; }
     #experiment, .comparison, article :is(div, figure) a { scroll-margin-top: 76px; }
     code { font-size: .86em; }
     @media (max-width: 620px) {
@@ -152,9 +151,8 @@
       .comparison { grid-template-columns: 1fr; }
       .view + .view { border: 0; border-top: 1px solid #292724; }
       .view span { top: 10px; left: 12px; font-size: 13px; }
-      .curve, .section-art { width: 100vw; }
+      figure { width: calc(100% + 40px); }
       .curve { margin-top: 20px; }
-      #arc-motion { width: 100vw; }
       .arc-title { flex-direction: column; text-align: center; font-size: 13px; padding-top: 12px; }
       .arc-title span::before { content: none; }
     }
@@ -168,7 +166,7 @@
       h2 { break-after: avoid; }
       figure { break-inside: avoid; }
       .comparison { grid-template-columns: 1fr 1fr; print-color-adjust: exact; }
-      #arc-motion { width: 100%; print-color-adjust: exact; }
+      #arc-motion { print-color-adjust: exact; }
       body { font-size: 12pt; }
     }
   </style>
