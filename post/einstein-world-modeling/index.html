@@ -43,7 +43,6 @@
       line-break: strict;
     }
     main { width: min(100% - 40px, 920px); margin: auto; padding: 8px 0 80px; }
-    article { max-width: 690px; margin: auto; }
     a { color: var(--link); text-underline-offset: .16em; text-decoration-thickness: 1px; }
     a:hover { text-decoration-thickness: 2px; }
     :focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
@@ -59,13 +58,6 @@
       padding: 10px 0;
       background: #fffefa;
       border-bottom: 1px solid #e2ded5;
-    }
-    nav::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      inset: 0 calc((100% - min(100vw, 920px)) / 2);
-      background: inherit;
     }
     nav a { color: inherit; text-decoration: none; }
     nav a:hover { color: var(--link); text-decoration: underline; }
@@ -115,7 +107,7 @@
     .ray-equation { margin: .85em 0; font-size: clamp(17px, 5.4vw, 22px); }
     .deflection-factor { color: var(--link); }
     .byline { margin: 16px 0 26px; }
-    figure { width: min(100vw - 40px, 920px); margin: 28px 0 28px 50%; transform: translateX(-50%); }
+    figure { margin: 28px 0; }
     .comparison { display: grid; grid-template-columns: 1fr 1fr; background: #000; color: #fff; user-select: none; cursor: ns-resize; touch-action: pan-x pinch-zoom; }
     .view { position: relative; min-width: 0; }
     .view + .view { border-left: 1px solid #292724; }
@@ -151,7 +143,6 @@
       .comparison { grid-template-columns: 1fr; }
       .view + .view { border: 0; border-top: 1px solid #292724; }
       .view span { top: 10px; left: 12px; font-size: 13px; }
-      figure { width: calc(100% + 40px); }
       .curve { margin-top: 20px; }
       .arc-title { flex-direction: column; text-align: center; font-size: 13px; padding-top: 12px; }
       .arc-title span::before { content: none; }
@@ -162,7 +153,7 @@
     }
     @media print {
       nav, #instructions { display: none; }
-      main, figure { width: 100%; margin: 0; transform: none; padding: 0; }
+      main, figure { width: 100%; margin: 0; padding: 0; }
       h2 { break-after: avoid; }
       figure { break-inside: avoid; }
       .comparison { grid-template-columns: 1fr 1fr; print-color-adjust: exact; }
