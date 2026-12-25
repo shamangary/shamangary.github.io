@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://shamangary.github.io/post/einstein-world-modeling/">
+  <link rel="alternate" hreflang="en" href="https://shamangary.github.io/post/einstein-world-modeling/">
+  <link rel="alternate" hreflang="zh-TW" href="https://shamangary.github.io/post/einstein-world-modeling/?lang=zh-TW">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How Would Einstein Think About World Modeling?">
+  <meta property="og:description" content="If two explanations predict every frame of a video, can a world model design an experiment to tell them apart?">
+  <meta property="og:url" content="https://shamangary.github.io/post/einstein-world-modeling/">
+  <meta property="og:image" content="https://shamangary.github.io/post/einstein-world-modeling/black-hole-levels-arrows.png">
+  <meta property="article:published_time" content="2026-12-25T01:55:14+00:00">
+  <meta name="author" content="Tsun-Yi Yang">
+  <meta name="description" content="A 3D-printed black hole lamp got me thinking about Einstein’s falling observer. With limited compute, can a world model use reasoning and generation to decide where to look next?" data-zh="一盞 3D 列印的黑洞燈，讓我想到愛因斯坦的自由落體實驗。算力有限時，世界模型能不能靠推理和生成，自己決定下一步該往哪裡看？">
+  <title>How Would Einstein Think About World Modeling? · Tsun-Yi Yang</title>
+  <script>
+    const requestedLanguage = new URLSearchParams(location.search).get('lang');
+    if (requestedLanguage === 'zh-TW' || requestedLanguage === 'zh') document.documentElement.lang = 'zh-TW';
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1d1c19;
+      --muted: #605e58;
+      --link: #943c17;
+      --sans: "Source Sans Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #fffefa;
+      color: var(--ink);
+      font: 19px/1.6 Charter, "Iowan Old Style", Georgia, serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    html[lang="zh-TW"] .en, html[lang="en"] .zh { display: none; }
+    html[lang="zh-TW"] body {
+      font-family: Charter, "Iowan Old Style", Georgia, "Songti TC", "Noto Serif TC", "PMingLiU", "PingFang TC", serif;
+      line-height: 1.9;
+      line-break: strict;
+    }
+    main { width: min(100% - 40px, 920px); margin: auto; padding: 8px 0 80px; }
+    article { max-width: 690px; margin: auto; }
+    a { color: var(--link); text-underline-offset: .16em; text-decoration-thickness: 1px; }
+    a:hover { text-decoration-thickness: 2px; }
+    :focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
+    nav, .byline { font: 15px/1.5 var(--sans); color: var(--muted); }
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 28px;
+      padding: 10px 0;
+      background: #fffefa;
+      border-bottom: 1px solid #e2ded5;
+    }
+    nav::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0 calc((100% - min(100vw, 920px)) / 2);
+      background: inherit;
+    }
+    nav a { color: inherit; text-decoration: none; }
+    nav a:hover { color: var(--link); text-decoration: underline; }
+    .languages:not([hidden]) {
+      display: flex;
+      margin-inline-start: auto;
+      padding: 3px;
+      border-radius: 20px;
+      background: #efede7;
+    }
+    .languages button {
+      padding: 0 12px;
+      min-height: 32px;
+      border: 0;
+      background: transparent;
+      border-radius: 18px;
+      font: 600 14px/1.2 var(--sans);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .languages button:hover { color: var(--link); }
+    .languages button[aria-pressed="true"] { background: var(--ink); color: white; }
+    header { font-family: Charter, "Iowan Old Style", Georgia, serif; }
+    h1, h2 { margin: 0; text-wrap: balance; letter-spacing: -.025em; }
+    h1 { font-size: clamp(2rem, 5.2vw, 2.95rem); line-height: 1.09; }
+    h2 { font-size: 1.5em; line-height: 1.19; margin: 1.55em 0 .58em; }
+    h2:lang(zh-TW) { font: 650 1.36em/1.45 var(--sans); letter-spacing: 0; }
+    h2 .phrase { display: inline-block; }
+    #oil-painting { scroll-margin-top: 96px; }
+    p { margin: 0 0 1em; text-wrap: pretty; }
+    article ul { margin: -.5em 0 1em; padding-inline-start: 1.4em; }
+    article li + li { margin-top: .35em; }
+    .ray-equation { margin: .85em 0; font-size: clamp(17px, 5.4vw, 22px); }
+    .deflection-factor { color: var(--link); }
+    .byline { margin: 16px 0 26px; }
+    figure { width: min(100vw - 40px, 920px); margin: 28px 0 28px 50%; transform: translateX(-50%); }
+    .comparison { display: grid; grid-template-columns: 1fr 1fr; background: #000; color: #fff; user-select: none; cursor: ns-resize; touch-action: pan-x pinch-zoom; }
+    .view { position: relative; }
+    .view + .view { border-left: 1px solid #292724; }
+    .view span { position: absolute; top: 11px; left: 14px; color: #e4ddd5; font: 14px var(--sans); }
+    .view .angle { left: auto; right: 14px; font-variant-numeric: tabular-nums; }
+    canvas { width: 100%; height: auto; display: block; }
+    #instructions { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    #experiment, .section-art, #arc-motion { margin-block: 16px 24px; }
+    .section-art { width: 100%; }
+    #arc-motion {
+      scroll-margin-top: 76px;
+      background: #0b1015;
+      color: #92deed;
+      font: 550 15px/1.45 var(--sans);
+    }
+    .arc-pair { display: grid; grid-template-columns: 1fr 1fr; cursor: pointer; }
+    .arc-world { min-width: 0; position: relative; }
+    .arc-world + .arc-world::after { content: ""; position: absolute; inset: 0 auto 0 0; border-left: 1px solid #30363c; }
+    .arc-title { display: flex; justify-content: center; gap: 0 .65em; padding-top: 18px; }
+    .arc-title span { color: #ffb36b; }
+    .arc-title span::before { content: "·"; margin-right: .65em; color: #939999; }
+    .arc-setup { display: block; width: 100%; margin-block: 12px 4px; }
+    .arc-shot { background: #000; border-top: 1px solid #30363c; }
+    figure a { display: block; cursor: zoom-in; }
+    figure img { display: block; width: 100%; height: auto; }
+    #experiment, .comparison, article :is(div, figure) a { scroll-margin-top: 76px; }
+    code { font-size: .86em; }
+    @media (max-width: 620px) {
+      body { font-size: 18px; line-height: 1.55; }
+      main { padding: 0 0 50px; }
+      nav { font-size: 14px; gap: 12px; margin-bottom: 22px; }
+      .languages button { padding-inline: 10px; }
+      .byline { margin: 12px 0 20px; }
+      .comparison { grid-template-columns: 1fr; }
+      .view + .view { border: 0; border-top: 1px solid #292724; }
+      .view span { top: 10px; left: 12px; font-size: 13px; }
+      .curve, .section-art { width: 100vw; }
+      .curve { margin-top: 20px; }
+      #arc-motion { width: 100vw; }
+      .arc-title { flex-direction: column; text-align: center; font-size: 13px; padding-top: 12px; }
+      .arc-title span::before { content: none; }
+    }
+    @media (max-width: 374px) {
+      nav { gap: 8px; font-size: 13px; }
+      .languages button { padding-inline: 7px; font-size: 13px; }
+    }
+    @media print {
+      nav, #instructions { display: none; }
+      main, figure { width: 100%; margin: 0; transform: none; padding: 0; }
+      h2 { break-after: avoid; }
+      figure { break-inside: avoid; }
+      .comparison { grid-template-columns: 1fr 1fr; print-color-adjust: exact; }
+      #arc-motion { width: 100%; print-color-adjust: exact; }
+      body { font-size: 12pt; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <nav aria-label="Site" data-zh="網站導覽">
+        <a href="/post/"><span class="zh">← 文章列表</span><span class="en">← Posts</span></a>
+        <a href="/"><span class="zh">首頁</span><span class="en">Home</span></a>
+        <div class="languages" role="group" aria-label="Reading language" data-zh="切換語言" hidden>
+          <button type="button" lang="en" aria-pressed="true">English</button>
+          <button type="button" lang="zh-TW" aria-pressed="false">繁體中文</button>
+        </div>
+      </nav>
+      <header lang="en">
+        <h1>How Would Einstein Think About World Modeling?</h1>
+        <p class="byline">Tsun-Yi Yang · <time datetime="2026-12-25"><span class="en">December 25, 2026</span><span class="zh" lang="zh-TW">2026 年 12 月 25 日</span></time></p>
+      </header>
+
+      <figure class="curve">
+        <a href="black-hole-levels-arrows.png" aria-label="Open the full-size chalkboard diagram" data-zh="放大黑板示意圖">
+          <img src="black-hole-levels-arrows.png" width="1683" height="935" alt="The yellow curve rises from a compact physical law to the many values needed to describe individual particles, then falls through macroscopic flow to the few cues needed for recognition. Below the horizontal axis, True world modeling points left toward physical law and Fake world modeling points right toward human perception." data-zh="黃線從物理定律升到粒子的微觀狀態，再經過巨觀流場，降到讓人一眼認出黑洞的幾條曲線。橫軸下方的兩支箭頭從中間出發，True world modeling 向左指向物理定律，Fake world modeling 向右指向人類感知。">
+        </a>
+      </figure>
+
+      <div class="zh" lang="zh-TW">
+        <p>前陣子滑 Instagram，看到有人在賣 3D 列印的黑洞桌燈。</p>
+        <p>影片裡的燈一亮，還真的跟我印象中的黑洞一模一樣。</p>
+        <p>我盯著黑洞上方那道亮弧，愈看愈覺得有意思。光得繞過黑洞，才會畫出那道彎。做燈的人乾脆把那個彎印了出來。</p>
+        <p>隔著手機，我認出來的其實是黑洞在某個角度下的投影。</p>
+      </div>
+      <div class="en" lang="en">
+        <p>The other day, scrolling through Instagram, I came across someone selling a 3D-printed black hole desk lamp.</p>
+        <p>When the lamp lit up in the video, it looked exactly as I’d pictured a black hole.</p>
+        <p>I kept staring at that bright arch over the top. Light bending around a black hole traces that curve. Whoever made the lamp had simply printed the bend.</p>
+        <p>What I recognized on my phone was a projection of a black hole from one particular angle.</p>
+      </div>
+
+      <figure id="experiment" hidden>
+        <div class="comparison" tabindex="0" role="slider" aria-label="Camera elevation for the black hole and lamp" data-zh="黑洞與桌燈模型的相機仰角" aria-orientation="vertical" aria-valuemin="5" aria-valuemax="90" aria-valuenow="5" aria-describedby="instructions">
+          <div class="view">
+            <span class="zh">黑洞</span><span class="en">Black hole</span>
+            <span class="angle">5°</span>
+            <canvas id="lens" width="900" height="510" role="img" aria-label="Light bends around a black hole, bringing the far side of a flat disk into view above and below the dark center." data-zh="光線繞過黑洞，讓平坦吸積盤遠端的影像出現在黑洞的上方和下方。"></canvas>
+          </div>
+          <div class="view">
+            <span class="zh">黑洞燈的 3D 網格</span><span class="en">3D lamp mesh</span>
+            <span class="angle">5°</span>
+            <canvas id="lamp" width="900" height="510" role="img" aria-label="A curved mesh shade surrounds a dark sphere. A luminous disk crosses the center, becoming an orange ring when seen from above." data-zh="弧形燈罩的網格包住黑色球殼，發光的圓盤橫穿中央。從正上方看，圓盤成了一圈橘色光環。"></canvas>
+          </div>
+        </div>
+        <span id="instructions"><span class="zh">點一下任一張圖或按空白鍵可暫停或播放。上下拖曳或按 ↑、↓ 可自行調整仰角。</span><span class="en">Tap either view or press Space to pause or play. Drag vertically or use ↑ and ↓ to set the elevation yourself.</span></span>
+      </figure>
+      <noscript><p>Enable JavaScript to compare the black hole and the 3D lamp from different angles.</p></noscript>
+
+      <div class="zh" lang="zh-TW">
+        <p>要在螢幕上畫出這個投影，有兩條路可以走。</p>
+        <ul>
+          <li><strong>從物理定律出發。</strong>用<a href="https://en.wikipedia.org/wiki/Schwarzschild_geodesics#Bending_of_light_by_gravity">史瓦西黑洞的光線軌道方程式</a>，從亮弧上的每個像素往回追，算出光是從吸積盤的哪裡來的。
+            <math class="ray-equation" display="block">
+              <mfrac>
+                <mrow><msup><mi mathvariant="normal">d</mi><mn>2</mn></msup><mi>u</mi></mrow>
+                <mrow><mi mathvariant="normal">d</mi><msup><mi>φ</mi><mn>2</mn></msup></mrow>
+              </mfrac>
+              <mo>+</mo><mi>u</mi><mo>=</mo>
+              <mfrac>
+                <mrow><mn>3</mn><mi>G</mi><mi>M</mi><msup><mi>u</mi><mn>2</mn></msup></mrow>
+                <msup><mi>c</mi><mn>2</mn></msup>
+              </mfrac>
+              <mo>,</mo><mspace width=".8em"></mspace>
+              <mi>u</mi><mo>=</mo><mfrac><mn>1</mn><mi>r</mi></mfrac>
+            </math>
+          </li>
+          <li><strong>從人的眼睛倒推</strong>，只在像素空間做最佳化，讓生成的影像盡可能接近我們看到的畫面。</li>
+        </ul>
+        <p>我把前一種叫作「真」的世界建模，後一種叫作「假」的。</p>
+        <p><a href="https://en.wikipedia.org/wiki/Advanced_Micro_Devices#Acquisition_history">已被 AMD 收購的 World Labs</a> 在介紹世界模型 <a href="https://worldlabs.ai/blog/atlas-paper">Atlas</a> 時寫道，「我們相信，光靠從不同角度看到的畫面，就足以建立世界模型。」</p>
+        <p>Yann LeCun 的 JEPA 走了另一條路。以 <a href="https://arxiv.org/abs/2506.09985" style="white-space: nowrap">V-JEPA 2</a> 為例，它預測的是從影片中學到的抽象特徵。</p>
+        <p>在我看來，<strong>Atlas 對「世界」的定義和 JEPA 對「懂物理」的定義都窄得離譜。</strong></p>
+        <p>在 <a href="https://worldlabs.ai/blog/atlas">Atlas 的示範</a>裡，同一段影片可以換個角度重播。重播得再逼真，也看不出 Atlas 理解了背後的物理，更看不出它能根據物理定律推理。</p>
+        <p>拿 V-JEPA 評測裡的<a href="https://arxiv.org/html/2502.11831v1">剛體碰撞</a>和<a href="https://ai.meta.com/blog/v-jepa-2-world-model-benchmarks/">基本因果判斷</a>來說，白球沒撞到紅球，紅球還會動嗎？這類牛頓力學問題，Blender 的<a href="https://polygoniq.com/blog/2023-11-quicktip-rigid-bodies/">剛體模擬</a>早就能解了。花這麼多算力訓練世界模型，只為了得到同一個答案，不就是在重新發明輪子嗎？</p>
+        <p>在這兩個例子裡，「該觀察什麼」都還是由人決定。在 Atlas 的示範裡，使用者選擇觀察的角度。在 JEPA 的評測裡，研究者決定要考哪種物理現象。</p>
+        <p>同一段畫面可能有兩種說得通的物理解釋。要是兩種都能把下一格預測對，模型能不能自己設計一個實驗，讓兩種解釋給出不同的預測？</p>
+        <p>這讓我想到愛因斯坦的自由落體思想實驗。</p>
+      </div>
+      <div class="en" lang="en">
+        <p>There are two ways to render that projection on a screen.</p>
+        <ul>
+          <li><strong>Start with the laws of physics.</strong> For each pixel in the bright arc, use the <a href="https://en.wikipedia.org/wiki/Schwarzschild_geodesics#Bending_of_light_by_gravity">equation for light traveling around a Schwarzschild black hole</a> to trace the ray back to the spot on the disk that emitted it.
+            <math class="ray-equation" display="block">
+              <mfrac>
+                <mrow><msup><mi mathvariant="normal">d</mi><mn>2</mn></msup><mi>u</mi></mrow>
+                <mrow><mi mathvariant="normal">d</mi><msup><mi>φ</mi><mn>2</mn></msup></mrow>
+              </mfrac>
+              <mo>+</mo><mi>u</mi><mo>=</mo>
+              <mfrac>
+                <mrow><mn>3</mn><mi>G</mi><mi>M</mi><msup><mi>u</mi><mn>2</mn></msup></mrow>
+                <msup><mi>c</mi><mn>2</mn></msup>
+              </mfrac>
+              <mo>,</mo><mspace width=".8em"></mspace>
+              <mi>u</mi><mo>=</mo><mfrac><mn>1</mn><mi>r</mi></mfrac>
+            </math>
+          </li>
+          <li><strong>Work backward from what you see.</strong> Optimize only in pixel space to match the observed image as closely as possible.</li>
+        </ul>
+        <p>I call the first approach “true” world modeling and the second “fake.”</p>
+        <p>In its introduction to <a href="https://worldlabs.ai/blog/atlas-paper">Atlas</a>, the team at <a href="https://en.wikipedia.org/wiki/Advanced_Micro_Devices#Acquisition_history">World Labs, now part of AMD</a>, writes, “We believe views are all you need for world modeling.”</p>
+        <p>Yann LeCun’s JEPA takes a different approach. <a href="https://arxiv.org/abs/2506.09985" style="white-space: nowrap">V-JEPA 2</a>, for instance, predicts abstract features learned from video.</p>
+        <p>In my view, <strong>Atlas’s definition of “the world” and JEPA’s definition of “understanding physics” are both incredibly narrow.</strong></p>
+        <p>The <a href="https://worldlabs.ai/blog/atlas">Atlas demo</a> shows how the same event can be replayed from different angles. Even a flawless replay reveals little about whether Atlas understands the physics at work, let alone whether it can reason from physical laws.</p>
+        <p>Take the <a href="https://arxiv.org/html/2502.11831v1">rigid-body collisions</a> and <a href="https://ai.meta.com/blog/v-jepa-2-world-model-benchmarks/">basic causal reasoning</a> in V-JEPA evaluations. Would the red ball move if the cue ball missed it? Blender’s <a href="https://polygoniq.com/blog/2023-11-quicktip-rigid-bodies/">rigid-body simulation</a> can already solve this Newtonian problem. Why spend all that compute training a world model to reinvent the wheel?</p>
+        <p>In both cases, people still decide what’s worth observing. In the Atlas demo, the user chooses the viewpoint. In the JEPA evaluations, researchers choose which physical phenomenon to test.</p>
+        <p>Two different physical explanations can fit the same footage. If both predict the next frame correctly, can the model design its own experiment to make their predictions diverge?</p>
+        <p>This reminds me of Einstein’s free-fall thought experiment.</p>
+      </div>
+
+      <h2><span class="zh" lang="zh-TW">手一鬆，鑰匙居然沒掉下去</span><span class="en" lang="en">Why does the key seem to float?</span></h2>
+
+      <figure class="section-art">
+        <a href="illustrations/free-fall.webp">
+          <img src="illustrations/free-fall.webp" width="1942" height="809" loading="lazy" decoding="async" alt="In free fall the key hovers beside an open hand. From the ground, two equal arrows show the person and key falling together." data-zh="跟著一起掉，鑰匙像是浮在手邊。從地上看，人和鑰匙一起往下掉。">
+        </a>
+      </figure>
+
+      <div class="zh" lang="zh-TW">
+        <p><a href="https://sites.pitt.edu/~jdnorton/teaching/Einstein_graduate/pdfs/Einstein_Relativity_Gravitation_1907.pdf">1907</a> 年，愛因斯坦在談到均勻重力場時寫道，「所有物體在重力場中的加速度都相同。」</p>
+        <p>「所有物體」當然也包括相機。</p>
+        <p>想像一個人手裡握著鑰匙，胸前掛著相機，正從屋頂往下掉。這個人還感覺得到自己的重量嗎？</p>
+        <p>先忽略空氣阻力。鬆手的瞬間，人和鑰匙的速度一樣。在這麼小的範圍裡，兩者往下掉的加速度也幾乎相同。這就是自由落體中的失重。</p>
+        <p>研究者把相機拍到的特寫停在鬆手的那一格，請世界模型預測下一格裡鑰匙會在哪裡。模型只要一直猜「還在手邊」，就能把接下來的每一格都預測對。</p>
+        <p>沿用 Atlas 的思路，研究者可以比對模型生成的畫面和相機拍到的畫面。換成 JEPA，比對的就是模型預測的特徵和從影片裡擷取的特徵。可是在這段特寫裡，兩種考法都可能讓一個沒把重力算進去的模型拿滿分。</p>
+        <p>所以世界模型也得算出相機在重力作用下怎麼動。相對於鏡頭，鑰匙幾乎沒動。相對於地面，兩者都愈掉愈快。<strong>有人問「鑰匙有沒有動？」的時候，我希望模型先反問一句「相對於誰？」</strong></p>
+      </div>
+      <div class="en" lang="en">
+        <p>In <a href="https://sites.pitt.edu/~jdnorton/teaching/Einstein_graduate/pdfs/Einstein_Relativity_Gravitation_1907.pdf">1907</a>, Einstein wrote of a uniform gravitational field that “all bodies are equally accelerated in the gravitational field.”</p>
+        <p>“All bodies” includes the camera.</p>
+        <p>Imagine someone falling from a roof with a key in hand and a camera strapped to their chest. Would they still feel their own weight?</p>
+        <p>Ignore air resistance for a moment. At the instant of release, the key has the same velocity as the person holding it. Over such a small distance, their accelerations are nearly identical too. That’s weightlessness in free fall.</p>
+        <p>Suppose researchers pause the close-up at the moment of release and ask a world model where the key will be in the next frame. The model could predict every frame correctly just by answering “right beside the hand” every time.</p>
+        <p>Following Atlas’s approach, researchers could compare the generated view with what the camera recorded. With a JEPA-style test, they could compare the model’s predicted features with those extracted from the video. With this close-up, a model could ace either test without ever accounting for gravity.</p>
+        <p>That’s why a world model needs to account for the camera’s motion under gravity too. Relative to the camera, the key barely moves. Relative to the ground, both are falling faster and faster. <strong>When someone asks, “Is the key moving?” I’d like the model to ask, “Relative to whom?”</strong></p>
+      </div>
+
+      <h2><span class="zh" lang="zh-TW"><span class="phrase">相機回到原位，</span><span class="phrase">亮弧也會嗎？</span></span><span class="en" lang="en">When the camera returns, will the arc look the same?</span></h2>
+
+      <figure id="arc-motion" hidden>
+        <div class="arc-pair" role="button" tabindex="0" aria-pressed="false" aria-label="Pause animation. The left camera rises and falls while the right disk tilts the opposite way. The two camera views below match frame for frame." data-zh="暫停動畫。左邊相機升降，右邊吸積盤反向傾斜。下排的兩個取景畫面逐格相同。">
+          <div class="arc-world" lang="en" aria-hidden="true">
+            <div class="arc-title">Moving camera<span>Fixed disk</span></div>
+            <svg class="arc-setup" viewBox="0 0 440 235">
+              <defs>
+                <g id="arc-camera" fill="currentColor">
+                  <path d="M0 0H180" stroke="currentColor" stroke-width="2" stroke-dasharray="5 6" opacity=".6"/>
+                  <rect x="196" y="-16" width="42" height="32" rx="6"/>
+                  <path d="M191 -8L175 -16V16L191 8Z"/>
+                </g>
+                <g id="arc-disk" stroke="#ffb36b">
+                  <circle r="29" fill="#0b1015" stroke-width="3"/>
+                  <path d="M-93 0H93" stroke-width="6" stroke-linecap="round"/>
+                </g>
+              </defs>
+              <g transform="translate(139 163)">
+                <path d="M203.2 -17.8A204 204 0 0 0 158.5 -128.4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="4 6"/>
+                <use href="#arc-camera" id="travel-camera"/>
+                <use href="#arc-disk"/>
+              </g>
+            </svg>
+            <canvas class="arc-shot" width="640" height="432"></canvas>
+          </div>
+          <div class="arc-world" lang="en" aria-hidden="true">
+            <div class="arc-title">Fixed camera<span>Tilting disk</span></div>
+            <svg class="arc-setup" viewBox="0 0 440 235">
+              <g transform="translate(139 163)">
+                <path d="M100 0A100 100 0 0 1 82.9 55.9M-100 0A100 100 0 0 1 -82.9 -55.9" fill="none" stroke="#ffb36b" stroke-width="2.5" stroke-dasharray="4 6"/>
+                <use href="#arc-camera" transform="rotate(-5)"/>
+                <use href="#arc-disk" id="tilt-disk"/>
+              </g>
+            </svg>
+            <canvas class="arc-shot" width="640" height="432"></canvas>
+          </div>
+        </div>
+      </figure>
+
+      <div class="zh" lang="zh-TW">
+        <p>為什麼有時候明明看得見亮弧在變，卻分不清是相機在移動，還是吸積盤在傾斜？</p>
+        <p>看下排的兩段影片。橫過黑洞的那道亮線慢慢展開，變成一圈光環。兩邊的畫面逐格比對，連亮弧的輪廓都完全重疊。</p>
+        <p>左邊的吸積盤固定不動，相機沿著圓弧升高，再原路折返。右邊的相機從頭到尾都沒動，動的是吸積盤。左邊的相機每升高一度，右邊的盤面就往反方向傾斜一度。</p>
+        <p>在這個思想實驗裡，<a href="https://en.wikipedia.org/wiki/Schwarzschild_metric">黑洞不旋轉，也不帶電</a>，背景一片漆黑，連一顆可以當作參照的星星都沒有。把每一格當成一張靜態照片，亮弧的形狀能告訴我們的是鏡頭和盤面之間的夾角。至於這個角度為什麼會變，兩種解釋都說得通。</p>
+        <p>等左邊的相機回到原位，兩道亮弧都恢復了原來的形狀。看完回程，還是分不出來。</p>
+        <p><strong>我希望世界模型能自己想到，這時候最值得做的實驗，是讓相機停下來。</strong></p>
+      </div>
+      <div class="en" lang="en">
+        <p>Why is it sometimes hard to tell whether the camera is moving or the disk is tilting, even when the arc is clearly changing shape?</p>
+        <p>Watch the two videos in the bottom row. The bright line across each black hole slowly opens into a ring. Compare them frame by frame and even the outlines of the two arcs line up perfectly.</p>
+        <p>On the left, the accretion disk stays put while the camera rises along a circular path and retraces its steps. On the right, the camera never moves. For every degree the left camera rises, the disk on the right tilts one degree in the opposite direction.</p>
+        <p>In this thought experiment, the <a href="https://en.wikipedia.org/wiki/Schwarzschild_metric">black hole has no spin or charge</a>. The background is pitch black, without a single star to use as a reference. Treat each frame as a still photograph. The shape of the arc tells us the angle between the camera’s line of sight and the plane of the disk. Both explanations fit the change in that angle equally well.</p>
+        <p>By the time the left camera gets back to where it started, both arcs have returned to their original shape. Even the return trip gives nothing away.</p>
+        <p><strong>I’d like a world model to figure out on its own that the most revealing experiment here is to stop moving the camera.</strong></p>
+      </div>
+
+      <h2 id="oil-painting"><span class="zh" lang="zh-TW"><span class="phrase">世界模型能說出</span><span class="phrase">這幅畫哪裡不合物理嗎？</span></span><span class="en" lang="en">Can a world model explain what this painting gets wrong about physics?</span></h2>
+
+      <figure class="section-art">
+        <a href="illustrations/oil-painting.webp">
+          <img src="illustrations/oil-painting.webp" width="1942" height="809" loading="lazy" decoding="async" alt="A black hole in an oil painting. The sketch on the right matches the disk widths and shows the painted orange arc above the model’s dashed blue prediction." data-zh="左邊是黑洞油畫。右邊的示意圖把兩個吸積盤的寬度對齊，油畫裡的橘色亮弧比模型預測的藍色虛線高。">
+        </a>
+      </figure>
+
+      <div class="zh" lang="zh-TW">
+        <p>這幅黑洞油畫乍看很逼真。跟模擬圖疊在一起，下面那道亮弧分毫不差，上面那道卻高了一截。會不會是黑洞的引力更強，讓光多彎了一點？</p>
+        <p>試著在<a href="https://en.wikipedia.org/wiki/Schwarzschild_geodesics#Bending_of_light_by_gravity">史瓦西黑洞的光線軌道方程式</a>右邊乘上一個 <i>α</i>。<i>α</i>&nbsp;=&nbsp;1 時就是原式。<i>α</i>&nbsp;&gt;&nbsp;1 時，光線彎得更厲害，效果跟增大黑洞質量 <i>M</i> 一樣。</p>
+        <math class="ray-equation" display="block">
+          <mfrac>
+            <mrow><msup><mi mathvariant="normal">d</mi><mn>2</mn></msup><mi>u</mi></mrow>
+            <mrow><mi mathvariant="normal">d</mi><msup><mi>φ</mi><mn>2</mn></msup></mrow>
+          </mfrac>
+          <mo>+</mo><mi>u</mi><mo>=</mo><mi class="deflection-factor">α</mi>
+          <mfrac>
+            <mrow><mn>3</mn><mi>G</mi><mi>M</mi><msup><mi>u</mi><mn>2</mn></msup></mrow>
+            <msup><mi>c</mi><mn>2</mn></msup>
+          </mfrac>
+          <mo>,</mo><mspace width=".8em"></mspace>
+          <mi>u</mi><mo>=</mo><mfrac><mn>1</mn><mi>r</mi></mfrac>
+        </math>
+        <p>固定視角和吸積盤的大小。假設要讓上面那道弧跟油畫對齊，得把 <i>α</i> 調到約 1.53。可是下面那道弧也跟著往下移了。要讓它回到畫裡的位置，又得把 <i>α</i> 調回 1。</p>
+        <p>我希望世界模型能指出這個矛盾。<strong>兩道弧各自都解釋得通，卻找不到同一個 <i>α</i> 能同時解釋兩道弧。</strong>所以，光靠「黑洞的引力更強」這個假設，解釋不了整幅畫。</p>
+      </div>
+      <div class="en" lang="en">
+        <p>At first glance, this oil painting of a black hole looks convincing. Overlay it on the simulation and the lower arcs line up perfectly, but the painted upper arc rises a little higher. Could stronger gravity have bent the light a little more?</p>
+        <p>Try multiplying the right side of the <a href="https://en.wikipedia.org/wiki/Schwarzschild_geodesics#Bending_of_light_by_gravity">Schwarzschild light ray equation</a> by <i>α</i>. At <i>α</i>&nbsp;=&nbsp;1, the equation is unchanged. At <i>α</i>&nbsp;&gt;&nbsp;1, light bends more, just as it would if the black hole’s mass <i>M</i> were greater.</p>
+        <math class="ray-equation" display="block">
+          <mfrac>
+            <mrow><msup><mi mathvariant="normal">d</mi><mn>2</mn></msup><mi>u</mi></mrow>
+            <mrow><mi mathvariant="normal">d</mi><msup><mi>φ</mi><mn>2</mn></msup></mrow>
+          </mfrac>
+          <mo>+</mo><mi>u</mi><mo>=</mo><mi class="deflection-factor">α</mi>
+          <mfrac>
+            <mrow><mn>3</mn><mi>G</mi><mi>M</mi><msup><mi>u</mi><mn>2</mn></msup></mrow>
+            <msup><mi>c</mi><mn>2</mn></msup>
+          </mfrac>
+          <mo>,</mo><mspace width=".8em"></mspace>
+          <mi>u</mi><mo>=</mo><mfrac><mn>1</mn><mi>r</mi></mfrac>
+        </math>
+        <p>Hold the viewing angle and disk size fixed. Suppose matching the upper arc takes <i>α</i>&nbsp;≈&nbsp;1.53. That pushes the lower arc down. To bring it back to its position in the painting, <i>α</i> has to go back to 1.</p>
+        <p>That’s the inconsistency I’d like a world model to spot. <strong>Each arc makes sense on its own, but no single value of <i>α</i> explains both.</strong> Stronger gravity alone can’t account for the whole painting.</p>
+      </div>
+
+      <h2><span class="zh" lang="zh-TW">從兩顆星到一百萬顆星</span><span class="en" lang="en">From two stars to a million</span></h2>
+
+      <figure class="section-art">
+        <a href="illustrations/stars.webp">
+          <img src="illustrations/stars.webp" width="1942" height="809" loading="lazy" decoding="async" alt="Two yellow stars pull on each other. A wider view places the pair among a million stars moving in different directions." data-zh="兩顆黃色的星彼此吸引。拉遠一看，它們周圍還有一整個球狀星團，星星各自往不同方向移動。">
+        </a>
+      </figure>
+
+      <div class="zh" lang="zh-TW">
+        <p>既然能把物理定律寫成程式，那為什麼不乾脆把整個世界都模擬出來？</p>
+        <p>想像兩顆恆星互相吸引。把鏡頭拉遠，才發現它們在一個有一百萬顆恆星的星團裡。萬有引力定律一個字都不用改，可是這兩顆星接下來往哪裡走，其餘 999,998 顆星也都有份。</p>
+        <p>把望遠鏡換成顯微鏡。水裡一顆微粒抖個不停，背後是無數水分子從四面八方撞上來。光是一公克的水，就有大約 3.3 × 10<sup>22</sup> 個水分子。</p>
+        <p><strong>規則只要寫一次，交互作用卻得反覆算。</strong>模擬器每多追蹤一顆星或一個水分子，往後每一步要做的計算就更多。</p>
+        <p>所以，就算 GPT 或 Claude 能寫出整套模擬程式，我也不會因此放棄用擴散模型生成影片。寫得出模擬器，不等於有足夠的算力精確模擬整個世界。世界模型得自己判斷哪些細節一旦算錯就會改變答案，把算力留給這些地方。</p>
+      </div>
+      <div class="en" lang="en">
+        <p>If we can write the laws of physics in code, why not just simulate the whole world?</p>
+        <p>Imagine two stars pulling on each other. Zoom out and you find them in a cluster of a million stars. Newton’s law of gravitation hasn’t changed by a single letter, but now the other 999,998 stars all have a say in where those two are headed.</p>
+        <p>Trade the telescope for a microscope. A tiny particle jitters in water as countless water molecules knock it about from every direction. A single gram of water contains about 3.3 × 10<sup>22</sup> molecules.</p>
+        <p><strong>The rule only needs to be written once. The simulator has to apply it over and over.</strong> Each extra star or water molecule adds work at every time step.</p>
+        <p>Even if GPT or Claude could write the entire simulator, I’d still use diffusion models for video. Writing the code is no guarantee there’s enough compute to simulate the entire world precisely. The world model has to decide where an error would change the answer and focus its compute there.</p>
+      </div>
+
+      <h2><span class="zh" lang="zh-TW">世界模型也該有好奇心</span><span class="en" lang="en">A world model should be curious</span></h2>
+
+      <figure class="section-art">
+        <a href="illustrations/einstein-reasoning-loop.webp">
+          <img src="illustrations/einstein-reasoning-loop.webp" width="1942" height="809" loading="lazy" decoding="async" alt="Einstein considers which law applies. A key falls from rest through a distance d = ½gt². The model can hold the camera still or calculate a trajectory that follows the key. In the falling camera’s view, the window rises. An arrow loops back to Einstein with the question “Do I need another look?”" data-zh="愛因斯坦推敲哪條物理定律適用。鑰匙從靜止落下，落下的距離為 d = ½gt²。模型可以固定相機，也可以算出跟著鑰匙落下的相機軌跡。跟拍時，窗框看起來往上移。箭頭從觀察結果繞回愛因斯坦，問「還需要再看一次嗎？」">
+        </a>
+      </figure>
+
+      <div class="zh" lang="zh-TW">
+        <p>我想要一個像愛因斯坦一樣好奇的世界模型。它會自己提出假設，設計實驗來驗證，還會接著問「這個假設在什麼情況下會失效？」</p>
+        <p>有人問「水幾度會滾？」時，我希望模型先反問一句「在哪裡？」高山上的<a href="https://en.wikipedia.org/wiki/Atmospheric_pressure">大氣壓力</a>低，水不到 100°C 就滾了。<a href="https://en.wikipedia.org/wiki/Pressure#Liquid_pressure">水壓</a>夠高時，水即使超過 100°C 也能維持液態。</p>
+        <p>換了問題，它也得判斷什麼時候要考慮<a href="https://en.wikipedia.org/wiki/Terminal_velocity">浮力和水阻力</a>、<a href="https://en.wikipedia.org/wiki/Friction#Kinetic_friction">動摩擦力</a>或<a href="https://en.wikipedia.org/wiki/Plasticity_(physics)">塑性變形</a>，什麼時候光靠<a href="https://en.wikipedia.org/wiki/Momentum">動量守恆</a>就夠了。到了微觀尺度，它還得判斷什麼時候連量子效應都不能忽略。</p>
+        <p>回頭看 Atlas 和 JEPA</p>
+        <p><strong>……兩者都不具備在物理定律這個層次上進行推理的能力。</strong></p>
+        <p>我認為，生成模型和程式模擬都派得上用場。面對同一段影片，世界模型可以先提出幾種可能的解釋，再用程式推算各種物理假設會導出什麼結果。算力有限，模型得自己判斷，改變哪個條件、沿著哪條軌跡觀察，最容易看出這些預測之間的差別。</p>
+        <p>我想，一個有好奇心的世界模型，就算把每一格都預測對了，還是會問自己<strong>「有沒有可能，我猜對了結果，卻想錯了原因？」</strong></p>
+        <p>然後自己設計實驗，動手找出答案。</p>
+        <p><strong>如果愛因斯坦來做世界建模，我想他會這麼做。</strong></p>
+      </div>
+      <div class="en" lang="en">
+        <p>I want a world model as curious as Einstein. It would come up with a hypothesis, design an experiment to test it, then ask, “Under what conditions would this assumption break down?”</p>
+        <p>When someone asks, “At what temperature does water boil?” I’d like the model to ask, “Where?” High in the mountains, low <a href="https://en.wikipedia.org/wiki/Atmospheric_pressure">atmospheric pressure</a> lets water boil below 100°C. At high enough <a href="https://en.wikipedia.org/wiki/Pressure#Liquid_pressure">pressure</a>, water can stay liquid above 100°C.</p>
+        <p>For other questions, it needs to know when to account for <a href="https://en.wikipedia.org/wiki/Terminal_velocity">buoyancy and drag in water</a>, <a href="https://en.wikipedia.org/wiki/Friction#Kinetic_friction">kinetic friction</a> or <a href="https://en.wikipedia.org/wiki/Plasticity_(physics)">plastic deformation</a>, and when <a href="https://en.wikipedia.org/wiki/Momentum">conservation of momentum</a> alone will do. At microscopic scales, it also needs to recognize when quantum effects matter.</p>
+        <p>Looking back at Atlas and JEPA</p>
+        <p><strong>... neither of them has the cappability to reason in physical law level</strong></p>
+        <p>I see a role for both generative modeling and simulation. Given a video, a world model could generate several plausible explanations and then simulate what each set of physical assumptions predicts. With limited compute, it needs to decide which change in conditions and which camera trajectory would make those predictions easiest to tell apart.</p>
+        <p>I think a curious world model could predict every frame correctly and still ask itself, <strong>“Could I have gotten the right answer for the wrong reason?”</strong></p>
+        <p>Then it would design and run its own experiment to find out.</p>
+        <p><strong>This is how I think Einstein would approach world modeling.</strong></p>
+      </div>
+    </article>
+  </main>
+  <script>
+    const comparison = document.querySelector('.comparison');
+    function describeElevation() {
+      const unit = document.documentElement.lang === 'en' ? ' degrees' : ' 度';
+      comparison.setAttribute('aria-valuetext', comparison.getAttribute('aria-valuenow') + unit);
+    }
+
+    (() => {
+      const root = document.documentElement;
+      const control = document.querySelector('.languages');
+      const buttons = control.querySelectorAll('button');
+      const labels = Array.from(document.querySelectorAll('[data-zh]'), node => {
+        const attr = node.matches('meta') ? 'content' : node.matches('img') ? 'alt' : 'aria-label';
+        return { node, attr, original: node.getAttribute(attr) };
+      });
+
+      // Keep the reader on the same paragraph or example when switching languages.
+      const passages = [
+        ...document.querySelectorAll('article > h2, article > div.zh > *, article > figure')
+      ].flatMap(node => {
+        const block = node.parentElement;
+        if (!block.classList.contains('zh')) return { 'zh-TW': node, en: node };
+        const index = Array.from(block.children).indexOf(node);
+        const translation = block.nextElementSibling.children[index];
+        if (node.matches('ul')) {
+          return Array.from(node.children, (li, i) => ({ 'zh-TW': li, en: translation.children[i] }));
+        }
+        return { 'zh-TW': node, en: translation };
+      });
+
+      function setLanguage(lang) {
+        const previous = root.lang;
+        const atEnd = lang !== previous && scrollY > 0 && scrollY + innerHeight >= root.scrollHeight - 1;
+        // Anchor near the first two lines below the sticky language control.
+        const readAt = control.closest('nav').getBoundingClientRect().bottom + 64;
+        const passage = scrollY > 0 && passages.find(pair => {
+          const rect = pair[previous].getBoundingClientRect();
+          return rect.bottom > readAt;
+        });
+        const top = passage && passage[previous].getBoundingClientRect().top;
+        root.lang = lang;
+        for (const { node, attr, original } of labels) {
+          node.setAttribute(attr, lang === 'zh-TW' ? node.dataset.zh : original);
+        }
+        for (const button of buttons) button.setAttribute('aria-pressed', String(button.lang === lang));
+        describeElevation();
+        if (atEnd) window.scrollTo(0, root.scrollHeight);
+        else if (passage) window.scrollBy(0, passage[lang].getBoundingClientRect().top - top);
+      }
+
+      setLanguage(root.lang);
+      control.hidden = false;
+      for (const button of buttons) {
+        button.addEventListener('click', () => {
+          if (button.lang === root.lang) return;
+          setLanguage(button.lang);
+          const url = new URL(location.href);
+          if (button.lang === 'zh-TW') url.searchParams.set('lang', 'zh-TW');
+          else url.searchParams.delete('lang');
+          history.replaceState(history.state, '', url);
+        });
+      }
+    })();
+
+    (() => {
+      const lens = document.getElementById('lens');
+      const lamp = document.getElementById('lamp');
+      const sky = lens.getContext('2d');
+      const desk = lamp.getContext('2d');
+      if (!sky || !desk) return;
+
+      const { width, height } = lens;
+      const { PI, cos, sin, sqrt, min, max } = Math;
+      const cx = width / 2;
+      let cy;
+
+      // Schwarzschild null geodesics in units where GM/c² = 1.
+      // A spherical spacetime lets all cameras share one table of u(b, φ).
+      // b is the impact parameter. φ starts at the distant observer.
+      const steps = 200, stride = 3 * steps + 1, resolution = 128;
+      const paths = new Float32Array((28 * resolution + 1) * stride);
+      function traceRays() {
+        const h = PI / steps;
+        for (let j = 1; j <= 28 * resolution; j++) {
+          const b = j / resolution;
+          let u = 0, slope = 1 / b;
+          for (let i = 1; i < stride; i++) {
+            // Velocity Verlet integration of u'' = 3u² - u.
+            slope += .5 * h * u * (3 * u - 1);
+            u += h * slope;
+            if (u <= 0 || u >= .5) break; // escaped or crossed the horizon
+            paths[j * stride + i] = u;
+            slope += .5 * h * u * (3 * u - 1);
+          }
+        }
+      }
+
+      // Each ray lies in a plane. Successive crossings of the thin disk's
+      // plane are π apart. Keep the first hit in the emitting annulus.
+      function diskRadius(b, phi) {
+        const j = b * resolution, i = phi * steps / PI;
+        const x = j % 1, y = i % 1;
+        let k = Math.floor(j) * stride + Math.floor(i);
+        for (let n = 0; n < 3; n++, k += steps) {
+          if (!paths[k + 1] || !paths[k + stride + 1]) break;
+          const a = paths[k] * (1-y) + paths[k+1] * y;
+          const d = paths[k+stride] * (1-y) + paths[k+stride+1] * y;
+          const u = a * (1-x) + d * x;
+          if (u >= 1/26 && u <= 1/6) return 1/u;
+        }
+        return 0;
+      }
+
+      // The disk's emission and color are stylized, not plasma physics.
+      function bands(r) {
+        const grain = .86 + .09 * sin(2.1*r + 2*sin(3*r)) + .1 * cos(5*r + sin(r))
+                          + .07 * sin(11*r) + .06 * cos(17*r);
+        return grain * min(1, .28 + (r - 6) / 5, (26 - r) / 7) * 13.5 / (r + 1);
+      }
+
+      const light = sky.createImageData(width, height);
+      function renderLens(ctx, image, centerY, scale, up, forward) {
+        const { data: pixels, width, height } = image;
+        const cx = width / 2;
+        pixels.fill(0);
+        for (let row = 0; row < height; row++) {
+          const y = (centerY - row - .5) / scale;
+          for (let col = 0; col < cx; col++) {
+            const x = (col + .5 - cx) / scale;
+            const b = sqrt(x*x + y*y);
+            if (b >= 28) continue;
+            const r = diskRadius(b, Math.atan2(b * up, -y * forward));
+            if (!r) continue;
+            const intensity = bands(r);
+            // The two sides have symmetric paths and different brightness.
+            for (const side of [-1, 1]) {
+              const v = intensity * (1 - side * .44 * forward * min(1, -x/9));
+              const p = 4 * (row * width + (side < 0 ? col : width - 1 - col));
+              pixels[p] = 308 * v;
+              pixels[p+1] = 108 * v*v;
+              pixels[p+2] = 23 * v*v*v;
+              pixels[p+3] = 255;
+            }
+          }
+        }
+        ctx.putImageData(image, 0, 0);
+        glow(ctx);
+      }
+
+      function glow(ctx) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = .24;
+        ctx.filter = 'blur(6px)';
+        ctx.drawImage(ctx.canvas, 0, 0);
+        ctx.restore();
+      }
+
+      // Turn one Bézier profile around the vertical axis. The shade has a
+      // rounded crown and underside, a fine outer lip and two closed poles.
+      const profile = [];
+      function curve(count, a, b, c, d) {
+        for (let i = 0; i < count; i++) {
+          const t = i/count, p = 1-t;
+          profile.push(a.map((x,j) => x*p*p*p + 3*b[j]*t*p*p + 3*c[j]*t*t*p + d[j]*t*t*t));
+        }
+      }
+      curve(18, [0,12.7], [7.6,12.7], [11.2,7.35], [14.7,4.3]);
+      curve(16, [14.7,4.3], [18.2,1.25], [22,.23], [26.65,.23]);
+      curve(4, [26.65,.23], [27.1,.23], [27.1,-.23], [26.65,-.23]);
+      curve(18, [26.65,-.23], [16,-.23], [10.6,-.23], [9.2,-4.25]);
+      curve(14, [9.2,-4.25], [7.8,-8.27], [4.8,-10.8], [0,-10.8]);
+      profile.push([0,-10.8]);
+
+      const columns = 128, vertices = [], faces = [];
+      const index = (j,i) => j === 0 ? 0 : j === profile.length-1 ?
+        vertices.length-1 : 1 + (j-1)*columns + i%columns;
+      for (const [r,h] of profile) {
+        for (let i = 0; i < (r ? columns : 1); i++) {
+          const phi = 2*PI*i/columns;
+          vertices.push([r*sin(phi), h, r*cos(phi)]);
+        }
+      }
+      for (let j = 0; j < profile.length-1; j++) {
+        for (let i = 0; i < columns; i++) {
+          const a = index(j,i), b = index(j,i+1);
+          const c = index(j+1,i+1), d = index(j+1,i);
+          if (a !== b) faces.push([a,b,c,j,i+1]);
+          if (c !== d) faces.push([c,d,a,j+1,i]);
+        }
+      }
+
+      // Rasterize both walls of the transparent shade. Depth is measured
+      // toward the viewer, in the same units as the mesh and shield.
+      const frame = desk.createImageData(width, height);
+      const back = new Float32Array(width * height);
+      const front = new Float32Array(width * height);
+      const grid = new Float32Array(width * height);
+      function triangle(a,b,c,row,column) {
+        const [x,y,z] = a, bx = b[0]-x, by = b[1]-y, cx = c[0]-x, cy = c[1]-y;
+        const area = bx*cy - by*cx;
+        const near = area > 0;
+        if (Math.abs(area) < .001) return;
+        const left = max(0, Math.floor(min(x,b[0],c[0])));
+        const right = min(width-1, Math.ceil(max(x,b[0],c[0])));
+        const top = max(0, Math.floor(min(y,b[1],c[1])));
+        const bottom = min(height-1, Math.ceil(max(y,b[1],c[1])));
+        const ha = near ? area / Math.hypot(bx-cx,by-cy) : 0;
+        const hc = near ? area / Math.hypot(bx,by) : 0;
+        for (let j = top; j <= bottom; j++) {
+          for (let i = left; i <= right; i++) {
+            const u = ((i+.5-x)*cy - (j+.5-y)*cx) / area;
+            const v = ((j+.5-y)*bx - (i+.5-x)*by) / area;
+            const w = 1-u-v;
+            if (min(u,v,w) < -1e-7) continue;
+            const distance = w*z + u*b[2] + v*c[2];
+            const k = j*width + i;
+            if (!near) {
+              back[k] = max(back[k], distance);
+            } else if (distance > front[k]) {
+              front[k] = distance;
+              const meridian = column%4 ? 99 : w*ha;
+              const parallel = row%2 ? 99 : v*hc;
+              grid[k] = min(1, max(0, 1.22 - min(meridian,parallel)));
+            }
+          }
+        }
+      }
+
+      // A slot in the dark spherical shield feeds a clear equatorial light
+      // guide. Only the diffuser and engraved bands scatter light toward us.
+      // The lamp uses ordinary straight rays, independent of the geodesics.
+      const shield = 5.45, inner = 6.45, outer = 26.9, ledRadius = 1.1;
+      function renderLamp(scale, up, forward) {
+        back.fill(-Infinity);
+        front.fill(-Infinity);
+        const projected = vertices.map(([x,y,z]) => [
+          cx + scale*x, cy - scale*(y*forward - z*up), z*forward + y*up
+        ]);
+        for (const [a,b,c,row,column] of faces) {
+          triangle(projected[a], projected[b], projected[c], row, column);
+        }
+        const pixels = frame.data;
+        pixels.fill(0);
+        for (let j = 0; j < height; j++) {
+          const y = (cy-j-.5)/scale;
+          // At height zero, the disk plane intersects the viewing ray here.
+          const diskZ = -y * forward / up;
+          for (let i = 0; i < width; i++) {
+            const k = j*width + i;
+            if (back[k] === -Infinity || front[k] === -Infinity) continue;
+            const x = (i+.5-cx)/scale;
+            const b2 = x*x + y*y;
+            const b = sqrt(b2);
+            const ballZ = b < shield ? sqrt(shield*shield-b2) : -Infinity;
+            const r = sqrt(b2 + diskZ*diskZ);
+            const onDisk = r >= inner && r < outer && diskZ > ballZ;
+            const z = back[k];
+            // Estimate the lit volume with the largest symmetric segment
+            // of this ray inside the shade. It vanishes at the silhouette.
+            const guideDepth = max(0, min(-z,front[k]));
+            const distance = sqrt(b2 + guideDepth*guideDepth);
+            // The light guide scatters most strongly along its etched rings.
+            // Surface brightness falls with distance from the central LED.
+            const t = max(0, (b-inner)/max(.01,distance-inner));
+            const power = (13.7/sqrt(distance*distance + ledRadius*ledRadius)) *
+                          max(0,min(1,(26.8-distance)/7));
+            const grain = 1 + .1*cos(55*t) + .08*sin(119*t) + .06*cos(206*t);
+            const shade = power * grain * max(0,min(1, b-inner+.25, .27+2.8*t, 1.6*(1-t)));
+            let v = shade;
+            if (onDisk) {
+              // The rear half dims in the shadow of the shield's collar.
+              const collar = diskZ < 0 ? min(1,max(0,b-inner+.25)) : 1;
+              const disk = bands(max(6,r-.9)) * collar;
+              const through = min(1,max(0,-diskZ/9));
+              v = disk + through * max(0,shade - .88*disk) * forward**4;
+            } else if (ballZ > -Infinity) {
+              // Grazing reflections at the edge of the black shield.
+              v = .005 + (.75 + .48*up)*max(0,1-ballZ/(1.53+.7*up));
+            } else if (y < 0) {
+              v *= .92 * forward**4;
+            }
+            const radius = onDisk ? r : distance;
+            v *= 1 - .3*forward*x/max(9,b) - .15*x/max(1,radius);
+            const wire = (.52 + .2*min(1,v))*grid[k];
+            pixels[4*k]   = min(255, 309*v)*(1-wire) + wire*245;
+            pixels[4*k+1] = min(255, 108*v*v)*(1-wire) + wire*184;
+            pixels[4*k+2] = min(255, 23*v*v*v)*(1-wire) + wire*114;
+            pixels[4*k+3] = 255;
+          }
+        }
+        desk.putImageData(frame, 0, 0);
+        glow(desk);
+      }
+
+      const readouts = comparison.querySelectorAll('.angle');
+      let elevation = 5, pending = false;
+      function render() {
+        pending = false;
+        const tilt = elevation * PI / 180;
+        const up = sin(tilt), forward = cos(tilt);
+        // Zoom out both views together to keep the full disk in frame.
+        const above = 12 + 11*up + 5*up*up, below = max(11, 27*up);
+        const scale = min(width / 58, (height - 90) / (above + below));
+        cy = (height + 34 + (above - below) * scale) / 2;
+        renderLens(sky, light, cy, scale, up, forward);
+        renderLamp(scale, up, forward);
+        const degrees = Math.round(elevation);
+        for (const label of readouts) label.textContent = degrees + '°';
+        comparison.setAttribute('aria-valuenow', degrees);
+        describeElevation();
+      }
+
+      // Pause at the seam, then show the disk from above and return to eye level.
+      const stops = [20, 90, 5];
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      let playing = !reducedMotion.matches, visible = false, animation = 0;
+      let start = elevation, stop = 0, elapsed = -550, lastTime;
+
+      function animate(now) {
+        animation = requestAnimationFrame(animate);
+        elapsed += min(120, now - (lastTime ?? now));
+        lastTime = now;
+        if (elapsed < 0) return;
+        const end = stops[stop];
+        const duration = max(750, Math.abs(end - start) * (end === 20 ? 160 : 90));
+        const t = min(1, elapsed / duration);
+        const angle = start + (end - start) * t*t*(3 - 2*t);
+        if (t === 1 || Math.abs(angle - elevation) >= .12) {
+          elevation = angle;
+          render();
+        }
+        if (t === 1) {
+          start = end;
+          stop = (stop + 1) % stops.length;
+          elapsed = end === 20 ? -2200 : -1300;
+        }
+      }
+
+      function syncPlayback() {
+        cancelAnimationFrame(animation);
+        lastTime = undefined;
+        if (playing && visible && !document.hidden) animation = requestAnimationFrame(animate);
+      }
+      function play(value) {
+        playing = value;
+        syncPlayback();
+      }
+      reducedMotion.addEventListener('change', event => {
+        if (event.matches) play(false);
+      });
+      document.addEventListener('visibilitychange', syncPlayback);
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.intersectionRatio >= .25;
+        syncPlayback();
+      }, { threshold: .25 });
+
+      function setElevation(value) {
+        elevation = min(90, max(5, Math.round(value)));
+        start = elevation;
+        stop = stops.findIndex(angle => angle > elevation);
+        if (stop < 0) stop = 2;
+        elapsed = 0;
+        if (!pending) requestAnimationFrame(render);
+        pending = true;
+      }
+      let drag;
+      comparison.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        comparison.setPointerCapture(event.pointerId);
+        drag = { id: event.pointerId, y: event.clientY, angle: elevation, wasPlaying: playing };
+        play(false);
+      });
+      comparison.addEventListener('pointermove', event => {
+        if (!drag || drag.id !== event.pointerId) return;
+        const delta = drag.y - event.clientY;
+        if (!drag.moved && Math.abs(delta) < 4) return;
+        drag.moved = true;
+        setElevation(drag.angle + delta * 120 / lens.clientHeight);
+      });
+      comparison.addEventListener('pointerup', event => {
+        if (!drag || drag.id !== event.pointerId) return;
+        if (!drag.moved) play(!drag.wasPlaying);
+        drag = null;
+      });
+      comparison.addEventListener('lostpointercapture', event => {
+        if (!drag || drag.id !== event.pointerId) return;
+        if (!drag.moved) play(drag.wasPlaying);
+        drag = null;
+      });
+      comparison.addEventListener('keydown', event => {
+        if (event.key === ' ') {
+          event.preventDefault();
+          if (!event.repeat) play(!playing);
+          return;
+        }
+        const angles = { ArrowUp: elevation+1, ArrowDown: elevation-1,
+          PageUp: elevation+10, PageDown: elevation-10, Home: 5, End: 90 };
+        if (!Object.hasOwn(angles,event.key)) return;
+        event.preventDefault();
+        play(false);
+        setElevation(angles[event.key]);
+      });
+      traceRays();
+      render();
+      document.getElementById('experiment').hidden = false;
+      observer.observe(comparison);
+
+      const arc = document.getElementById('arc-motion');
+      const pair = arc.querySelector('.arc-pair');
+      const camera = document.getElementById('travel-camera');
+      const disk = document.getElementById('tilt-disk');
+      const shots = Array.from(pair.querySelectorAll('canvas'), canvas => canvas.getContext('2d'));
+      if (shots.some(ctx => !ctx)) return;
+      const source = shots[0].canvas;
+      const exposure = shots[0].createImageData(source.width, source.height);
+
+      // In this starless, axisymmetric snapshot the only angle that matters
+      // is the camera elevation measured from the plane of the disk.
+      function photograph(ctx, cameraAngle, diskAngle) {
+        const radians = (cameraAngle - diskAngle) * PI / 180;
+        renderLens(ctx, exposure, exposure.height * .54, exposure.width / 61,
+          sin(radians), cos(radians));
+      }
+
+      const cycle = 9200;
+      let time = reducedMotion.matches ? cycle / 4 : 0;
+      let inView = false, previousTime, frameId;
+      function drawArc() {
+        const tilt = 17 * (1 - cos(2 * PI * time / cycle));
+        // SVG's positive rotation is clockwise, opposite to elevation.
+        camera.setAttribute('transform', 'rotate(' + -(5 + tilt) + ')');
+        disk.setAttribute('transform', 'rotate(' + tilt + ')');
+        photograph(shots[0], 5 + tilt, 0);
+        photograph(shots[1], 5, -tilt);
+      }
+      function stepArc(now) {
+        if (previousTime === undefined) previousTime = now;
+        const delta = now - previousTime;
+        if (delta >= 32) {
+          time = (time + min(delta, 120)) % cycle;
+          previousTime = now;
+          drawArc();
+        }
+        frameId = requestAnimationFrame(stepArc);
+      }
+      function syncArc() {
+        cancelAnimationFrame(frameId);
+        previousTime = undefined;
+        if (inView && pair.getAttribute('aria-pressed') === 'false' && !document.hidden) {
+          frameId = requestAnimationFrame(stepArc);
+        }
+      }
+      function pauseArc(pause) {
+        pair.setAttribute('aria-pressed', String(pause));
+        syncArc();
+      }
+      pair.addEventListener('click', () => pauseArc(pair.getAttribute('aria-pressed') === 'false'));
+      pair.addEventListener('keydown', event => {
+        if (event.key !== ' ' && event.key !== 'Enter') return;
+        event.preventDefault();
+        if (!event.repeat) pair.click();
+      });
+      document.addEventListener('visibilitychange', syncArc);
+      reducedMotion.addEventListener('change', event => pauseArc(event.matches));
+      const arcObserver = new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        syncArc();
+      });
+      pauseArc(reducedMotion.matches);
+      drawArc();
+      arc.hidden = false;
+      arcObserver.observe(arc);
+    })();
+  </script>
+</body>
+</html>
