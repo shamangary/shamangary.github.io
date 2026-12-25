@@ -95,6 +95,20 @@
     h2:lang(zh-TW) { font: 650 1.36em/1.45 var(--sans); letter-spacing: 0; }
     h2 .phrase { display: inline-block; }
     #oil-painting { scroll-margin-top: 96px; }
+    #references {
+      scroll-margin-top: 76px;
+      margin-top: 2.6em;
+      border-top: 1px solid #dcd8cf;
+      font: 16px/1.6 var(--sans);
+      overflow-wrap: anywhere;
+    }
+    #references h2 { margin: 1em 0 .7em; }
+    #references h3 { font-size: 1em; margin: 1.25em 0 .4em; }
+    #references ul { margin: 0; padding: 0; list-style: none; }
+    #references li { color: var(--muted); }
+    #references li + li { margin-top: .55em; }
+    #references .topics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13em), 1fr)); gap: .45em 1em; }
+    #references .topics li { margin: 0; }
     p { margin: 0 0 1em; text-wrap: pretty; }
     article ul { margin: -.5em 0 1em; padding-inline-start: 1.4em; }
     article li + li { margin-top: .35em; }
@@ -456,6 +470,37 @@
         <p>Then it would design and run its own experiment to find out.</p>
         <p><strong>This is how I think Einstein would approach world modeling.</strong></p>
       </div>
+
+      <section id="references" aria-labelledby="references-title">
+        <h2 id="references-title"><span class="en" lang="en">References</span><span class="zh" lang="zh-TW">參考資料</span></h2>
+        <h3><span class="en" lang="en">Papers</span><span class="zh" lang="zh-TW">論文</span></h3>
+        <ul lang="en">
+          <li>Albert Einstein (1907). <a href="https://sites.pitt.edu/~jdnorton/teaching/Einstein_graduate/pdfs/Einstein_Relativity_Gravitation_1907.pdf">On the Relativity Principle and the Conclusions Drawn from It</a></li>
+          <li>Quentin Garrido et al. (2025). <a href="https://arxiv.org/html/2502.11831v1">Intuitive physics understanding emerges from self-supervised pretraining on natural videos</a></li>
+          <li>Mido Assran et al. (2025). <a href="https://arxiv.org/abs/2506.09985">V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning</a></li>
+        </ul>
+
+        <h3><span class="en" lang="en">Research posts and demos</span><span class="zh" lang="zh-TW">研究文章與示範</span></h3>
+        <ul lang="en">
+          <li>World Labs (2026). <a href="https://worldlabs.ai/blog/atlas">Atlas: A World Model for Spatial Intelligence</a></li>
+          <li>Atlas Team, World Labs (2026). <a href="https://worldlabs.ai/blog/atlas-paper">Atlas: Autoregressive View Synthesis from Reconstruction to Generation</a></li>
+          <li>Meta (2025). <a href="https://ai.meta.com/blog/v-jepa-2-world-model-benchmarks/">Introducing the V-JEPA 2 world model and new benchmarks for physical reasoning</a></li>
+          <li>Michaela Werunska, polygoniq (2023). <a href="https://polygoniq.com/blog/2023-11-quicktip-rigid-bodies/">Blender Quick Tip: Rigid Body Simulations</a></li>
+        </ul>
+
+        <h3><span class="en" lang="en">Wikipedia</span><span class="zh" lang="zh-TW">維基百科</span></h3>
+        <ul class="topics">
+          <li><a href="https://en.wikipedia.org/wiki/Schwarzschild_metric"><span class="en" lang="en">Schwarzschild metric</span><span class="zh" lang="zh-TW">史瓦西度規</span></a></li>
+          <li><a href="https://en.wikipedia.org/wiki/Schwarzschild_geodesics#Bending_of_light_by_gravity"><span class="en" lang="en">Bending of light by gravity</span><span class="zh" lang="zh-TW">重力造成的光線偏折</span></a></li>
+          <li><a href="https://en.wikipedia.org/wiki/Atmospheric_pressure"><span class="en" lang="en">Atmospheric pressure</span><span class="zh" lang="zh-TW">大氣壓力</span></a></li>
+          <li><a href="https://en.wikipedia.org/wiki/Pressure#Liquid_pressure"><span class="en" lang="en">Liquid pressure</span><span class="zh" lang="zh-TW">液體壓力</span></a></li>
+          <li><a href="https://en.wikipedia.org/wiki/Terminal_velocity"><span class="en" lang="en">Terminal velocity</span><span class="zh" lang="zh-TW">終端速度</span></a></li>
+          <li><a href="https://en.wikipedia.org/wiki/Friction#Kinetic_friction"><span class="en" lang="en">Kinetic friction</span><span class="zh" lang="zh-TW">動摩擦力</span></a></li>
+          <li><a href="https://en.wikipedia.org/wiki/Plasticity_(physics)"><span class="en" lang="en">Plasticity</span><span class="zh" lang="zh-TW">塑性變形</span></a></li>
+          <li><a href="https://en.wikipedia.org/wiki/Momentum"><span class="en" lang="en">Momentum</span><span class="zh" lang="zh-TW">動量</span></a></li>
+          <li><a href="https://en.wikipedia.org/wiki/Advanced_Micro_Devices#Acquisition_history"><span class="en" lang="en">AMD acquisition history</span><span class="zh" lang="zh-TW">AMD 收購紀錄</span></a></li>
+        </ul>
+      </section>
     </article>
   </main>
   <script>
@@ -476,7 +521,7 @@
 
       // Keep the reader on the same paragraph or example when switching languages.
       const passages = [
-        ...document.querySelectorAll('article > h2, article > div.zh > *, article > figure')
+        ...document.querySelectorAll('article > h2, article > div.zh > *, article > figure, #references :is(h2, h3, li)')
       ].flatMap(node => {
         const block = node.parentElement;
         if (!block.classList.contains('zh')) return { 'zh-TW': node, en: node };
